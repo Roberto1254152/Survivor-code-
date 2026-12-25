@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hellium · Sobrevive al código</title>
+<meta name="claude:search" content="Juego de aventura para aprender programación: el personaje avanza por un mapa, completa código para destruir virus y pelea contra un jefe final en cada unidad. Tres mundos con 80 niveles y 22 jefes: PSeInt desde cero, C++ básico y C++ competitivo. Escenas animadas con puertas, puentes, pantallas de salida y el reloj del juez.">
+<style>
+:root{
+  --bg:#0b1020; --panel:#121a33; --ink:#eef2ff; --muted:#9aa6c8; --dim:#2a3560;
+  --acc:#38bdf8; --ok:#4ade80; --bad:#f43f5e; --warn:#fbbf24;
+  --kw:#c084fc; --ty:#38bdf8; --str:#fbbf24; --num:#fb923c; --fn:#4ade80; --com:#64748b;
+  --w1:#6d5dfc; --w2:#14b8a6; --w3:#e11d48;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.pant{display:none;min-height:100%;max-width:760px;margin:0 auto;padding:14px 14px 28px}
+.pant.on{display:block}
+
+/* ---------- portada ---------- */
+.marca{font-size:13px;letter-spacing:.18em;color:var(--acc);font-weight:700;text-transform:uppercase;margin:8px 2px 2px}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:4px 2px 6px}
+.sub{color:var(--muted);margin:0 2px 18px;font-size:15px}
+.mundos{display:grid;gap:12px}
+.mundo{position:relative;text-align:left;border-radius:18px;padding:18px 18px 16px;background:var(--panel);overflow:hidden;border:1px solid #ffffff12}
+.mundo:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,var(--c) 0%,transparent 70%);opacity:.35}
+.mundo>*{position:relative}
+.mundo .n{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--muted)}
+.mundo .t{font-size:24px;font-weight:800;margin:2px 0 4px}
+.mundo .d{color:#cbd5f5;font-size:14px}
+.barra{height:8px;border-radius:8px;background:#ffffff14;margin-top:12px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--c);border-radius:8px}
+.mundo .p{font-size:12px;color:var(--muted);margin-top:6px}
+.pie{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;margin:18px 2px 0;gap:10px;flex-wrap:wrap}
+.pie button{color:var(--muted);text-decoration:underline}
+
+/* ---------- mapa del mundo ---------- */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.volver{width:40px;height:40px;border-radius:12px;background:var(--panel);display:grid;place-items:center;font-size:20px;flex:none}
+.top .tt{font-weight:800;font-size:20px;flex:1;min-width:0}
+.top .muertes{font-size:14px;color:var(--muted);white-space:nowrap}
+.top .muertes b{color:var(--ink)}
+.unidad{background:var(--panel);border-radius:16px;padding:14px;margin-bottom:10px;border:1px solid #ffffff0d}
+.unidad h3{margin:0 0 2px;font-size:16px}
+.unidad .ud{color:var(--muted);font-size:13px;margin-bottom:10px}
+.nivs{display:flex;flex-wrap:wrap;gap:8px}
+.nb{width:52px;height:52px;border-radius:14px;background:#ffffff10;display:grid;place-items:center;font-weight:800;font-size:17px;position:relative;border:2px solid transparent}
+.nb.hecho{background:color-mix(in srgb,var(--c) 30%,transparent);border-color:var(--c)}
+.nb.sig{border-color:var(--warn);box-shadow:0 0 0 4px #fbbf2422}
+.nb.lock{opacity:.35;cursor:not-allowed}
+.nb small{position:absolute;bottom:2px;font-size:9px;font-weight:700;color:var(--ok);letter-spacing:.05em}
+
+/* ---------- nivel ---------- */
+.hud{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:2px 2px 8px}
+.hud .nv{font-size:26px;font-weight:900;line-height:1}
+.hud .un{font-size:12px;color:var(--muted);margin-top:4px}
+.hud .mu{font-size:15px;font-weight:700;white-space:nowrap}
+.hud .mu.rojo{color:var(--bad)}
+.mision{background:#ffffff0d;border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:8px;line-height:1.35}
+.mision b{color:var(--warn)}
+.codigo{background:#060912;border:1px solid #ffffff1a;border-radius:12px;padding:12px 14px;font-family:var(--mono);font-size:clamp(13px,3.4vw,16px);line-height:1.55;white-space:pre;overflow-x:auto;margin-bottom:8px}
+.codigo .kw{color:var(--kw)} .codigo .ty{color:var(--ty)} .codigo .st{color:var(--str)} .codigo .nu{color:var(--num)} .codigo .fn{color:var(--fn)} .codigo .co{color:var(--com)}
+.hueco{display:inline-block;min-width:3.2em;padding:0 .35em;border-radius:6px;background:#334155;color:#cbd5e1;text-align:center;border:1px dashed #94a3b8}
+.hueco.lleno{border-style:solid;background:#1e293b;color:#fff}
+.hueco.bien{background:#166534;border-color:var(--ok)}
+.hueco.mal{background:#9f1239;border-color:var(--bad)}
+.escena{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:720/430;margin-bottom:8px}
+.escena canvas{width:100%;height:100%;display:block}
+.globo{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#fff7ed;color:#111;font-weight:800;padding:7px 14px;border-radius:12px;font-size:clamp(13px,3.6vw,17px);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .25s}
+.globo.on{opacity:1}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.op{font-family:var(--mono);font-size:clamp(14px,3.8vw,17px);background:var(--panel);border:2px solid #ffffff1f;border-radius:12px;padding:12px 10px;min-height:52px;white-space:pre-wrap;word-break:break-word}
+.op:active{transform:scale(.98)}
+.op:disabled{opacity:.45}
+.acciones{display:flex;gap:8px;justify-content:space-between}
+.acciones button{background:#ffffff10;border-radius:10px;padding:9px 12px;font-size:14px;color:var(--muted)}
+.pista{display:none;background:#fbbf2418;border:1px solid #fbbf2455;color:#fde68a;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:8px}
+.pista.on{display:block}
+
+/* ---------- resultado ---------- */
+.capa{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
+.capa.on{display:flex}
+.tarjeta{width:100%;max-width:720px;background:var(--panel);border-radius:20px;padding:18px;border:1px solid #ffffff1a;animation:sube .25s ease-out}
+@keyframes sube{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.tarjeta .ti{font-size:30px;font-weight:900;margin:0 0 6px}
+.tarjeta .ti.muerto{color:var(--bad)}
+.tarjeta .ti.vivo{color:var(--ok)}
+.tarjeta p{margin:0 0 10px;color:#d8def5;line-height:1.45;font-size:15px}
+.tarjeta .aprende{background:#ffffff0d;border-radius:12px;padding:10px 12px;font-size:14px;color:#cbd5f5}
+.tarjeta .aprende b{color:var(--acc)}
+.tarjeta .bts{display:flex;gap:8px;margin-top:12px}
+.tarjeta .bts button{flex:1;padding:13px;border-radius:12px;font-weight:800;background:#ffffff14}
+.tarjeta .bts .pri{background:var(--acc);color:#04111d}
+.final{text-align:center;padding:30px 10px}
+.final h2{font-size:30px;margin:6px 0}
+/* ---------- mapa de aventura ---------- */
+.ruta{position:relative;max-width:520px;margin:0 auto}
+.camino{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.camino path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.camino .c1{stroke:#ffffff22;stroke-width:10;stroke-dasharray:2 16}
+.camino .c2{stroke:var(--c);stroke-width:8;opacity:.85}
+.banda{position:absolute;left:0;right:0;background:#121a33ee;border:1px solid #ffffff18;border-radius:14px;padding:10px 14px;z-index:2}
+.banda b{display:block;font-size:16px}
+.banda span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.banda.lista{border-color:var(--c)}
+.nodo{position:absolute;transform:translateX(-50%);border-radius:50%;background:var(--panel);border:3px solid #ffffff35;font-weight:900;font-size:21px;display:grid;place-items:center;z-index:3;box-shadow:0 6px 0 #00000088;padding:0}
+.nodo.hecho{background:var(--c);border-color:#ffffffaa;color:#fff}
+.nodo.lock{opacity:.5;cursor:not-allowed}
+.nodo.sig{border-color:var(--warn);animation:latido 1.1s ease-in-out infinite}
+.nodo.jefe{border-radius:26px;background:#1c0d18;border-color:#f43f5e}
+.nodo.jefe.hecho{background:#1e293b;border-color:#64748b}
+.nodo .perf{position:absolute;bottom:-17px;font-style:normal;font-size:9px;letter-spacing:.06em;color:var(--ok);white-space:nowrap}
+.nomJefe{position:absolute;transform:translateX(-50%);font-size:13px;font-weight:800;color:#fda4af;white-space:nowrap;z-index:3;background:#0b1020cc;padding:2px 8px;border-radius:8px}
+.nomJefe.vencido{color:#94a3b8}
+.bicho{position:absolute;z-index:3;animation:flota 2.2s ease-in-out infinite}
+.heroeMapa{position:absolute;z-index:6;transform:translateX(-50%);pointer-events:none;width:40px;height:50px}
+.heroeMapa svg{display:block;animation:rebota .55s ease-in-out infinite alternate}
+.heroeMapa.camina svg{animation-duration:.16s}
+@keyframes latido{50%{box-shadow:0 0 0 12px #fbbf2430,0 6px 0 #00000088}}
+@keyframes flota{50%{transform:translateY(-7px)}}
+@keyframes rebota{to{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---------- sonido y reloj ---------- */
+.sonido{display:inline-flex;gap:6px;flex:none}
+.sonido button{width:40px;height:40px;border-radius:12px;background:var(--panel);display:grid;place-items:center;color:var(--ink);position:relative;padding:0}
+.sonido button.apagado{color:#64748b}
+.sonido button.apagado:after{content:"";position:absolute;width:26px;height:2.5px;background:#f43f5e;transform:rotate(-45deg);border-radius:2px}
+.acciones .sonido button{width:38px;height:38px;padding:0}
+.reloj{font-family:var(--mono);font-size:20px;font-weight:800;color:var(--warn);line-height:1}
+.crono{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:14px;color:#cbd5f5}
+.crono b{font-family:var(--mono);color:var(--warn);font-size:16px}
+.crono .nuevo{color:var(--ok);font-weight:800}
+.castigo{color:#fda4af!important;font-size:13px!important;font-weight:700}
+.nodo .perf.oro{color:var(--ok)}
+.nodo .perf{color:#cbd5e1}
+</style>
+</head>
+<body>
+
+<section id="inicio" class="pant on">
+  <div class="marca">Hellium</div>
+  <h1>Sobrevive al código</h1>
+  <p class="sub">Completa el código, destruye los virus y vence al jefe de cada unidad. Si te equivocas, tu personaje lo paga.</p>
+  <div class="mundos" id="listaMundos"></div>
+  <div class="pie"><span id="totMuertes"></span><span class="sonido"><button class="bMus" aria-label="Música" title="Música"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/></svg></button><button class="bFx" aria-label="Efectos de sonido" title="Efectos de sonido"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span><button id="btnReset">Reiniciar mi progreso</button></div>
+</section>
+
+<section id="mapa" class="pant">
+  <div class="top"><button class="volver" id="mapaVolver" aria-label="Volver">&#8249;</button><div class="tt" id="mapaTitulo"></div><span class="sonido"><button class="bMus" aria-label="Música" title="Música"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/></svg></button><button class="bFx" aria-label="Efectos de sonido" title="Efectos de sonido"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span></div>
+  <div class="muertes" id="mapaMuertes" style="margin:0 2px 12px"></div>
+  <div id="mapaUnidades"></div>
+</section>
+
+<section id="nivel" class="pant">
+  <div class="top"><button class="volver" id="nivVolver" aria-label="Volver">&#8249;</button>
+    <div class="hud" style="flex:1;margin:0"><div><div class="nv" id="hudNivel"></div><div class="un" id="hudUnidad"></div></div><div style="text-align:right"><div class="reloj" id="hudReloj">0:00</div><div class="mu" id="hudMuertes"></div></div></div>
+  </div>
+  <div class="mision" id="mision"></div>
+  <div class="codigo" id="codigo"></div>
+  <div class="escena"><canvas id="lienzo" width="1440" height="860"></canvas><div class="globo" id="globo"></div></div>
+  <div class="pista" id="pista"></div>
+  <div class="ops" id="ops"></div>
+  <div class="acciones"><button id="btnPista">Ver pista</button><span class="sonido"><button class="bMus" aria-label="Música" title="Música"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/></svg></button><button class="bFx" aria-label="Efectos de sonido" title="Efectos de sonido"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span><button id="btnSaltar" style="display:none">Siguiente nivel</button></div>
+</section>
+
+<div class="capa" id="capa"><div class="tarjeta" id="tarjeta"></div></div>
+
+<script>
+window.MUNDOS = [
+// =====================================================================================  MUNDO 1 · PSEINT
+{ id: "pseint", nombre: "PSeInt", color: "#6d5dfc", lang: "pseint",
+  desc: "Desde cero: variables, operaciones, Leer y Escribir, decisiones, ciclos y texto.",
+  unidades: [
+  { t: "Variables y tipos de datos", d: "Cajas con nombre que guardan un valor de un tipo.", niveles: [
+    { t: "La caja del Entero", m: "Ana tiene 15 años. Guarda su edad en la caja.",
+      code: ["Definir edad Como Entero", "edad <- ___"], esc: { tipo: "caja", etq: "edad", tipoDato: "Entero" },
+      ops: [
+        { t: "15", ok: 1, r: { v: "15" }, why: "15 es un número entero: cabe perfecto en una caja de tipo Entero." },
+        { t: "15.5", r: { v: "15.5", dice: "¡No cabe!" }, why: "15.5 tiene decimales. Una caja Entero solo acepta números sin punto decimal; para decimales se usa Real." },
+        { t: "\"quince\"", r: { v: "\"quince\"", dice: "¡Eso es texto!" }, why: "\"quince\" entre comillas es texto, no un número. En una caja Entero no puede entrar texto." } ],
+      ap: "Entero guarda números sin decimales, Real con decimales, Caracter guarda texto y Logico guarda Verdadero o Falso.", pista: "Fíjate en el tipo de la caja: Entero." },
+    { t: "Un nombre en la caja", m: "Guarda el nombre Valeria.",
+      code: ["Definir nombre Como Caracter", "nombre <- ___"], esc: { tipo: "caja", etq: "nombre", tipoDato: "Caracter" },
+      ops: [
+        { t: "\"Valeria\"", ok: 1, r: { v: "\"Valeria\"", guarda: "Valeria" }, why: "Los textos van entre comillas: así PSeInt sabe que es texto." },
+        { t: "Valeria", r: { v: "Valeria", dice: "¿Quién es Valeria?" }, why: "Sin comillas, PSeInt cree que Valeria es otra variable, y esa variable no existe. Los textos siempre van entre comillas." },
+        { t: "1.68", r: { v: "1.68" }, why: "1.68 es un número, no un nombre. Una caja Caracter es para texto." } ],
+      ap: "El texto (Caracter) se escribe entre comillas. Sin comillas, la palabra se toma como nombre de una variable.", pista: "¿Cómo distingue PSeInt un texto de una variable?" },
+    { t: "Verdadero o Falso", m: "Valeria sí está inscrita. Guárdalo en la caja.",
+      code: ["Definir inscrito Como Logico", "inscrito <- ___"], esc: { tipo: "caja", etq: "inscrito", tipoDato: "Logico" },
+      ops: [
+        { t: "Verdadero", ok: 1, r: { v: "Verdadero" }, why: "Una variable Logico solo puede valer Verdadero o Falso." },
+        { t: "\"Verdadero\"", r: { v: "\"Verdadero\"" }, why: "Con comillas es un texto que dice Verdadero, no el valor lógico. No cabe en una caja Logico." },
+        { t: "Si", r: { v: "Si" }, why: "Si no es un valor: es la palabra que se usa para las condiciones. Los únicos valores lógicos son Verdadero y Falso." } ],
+      ap: "Logico guarda Verdadero o Falso, sin comillas.", pista: "Solo hay dos valores lógicos." },
+    { t: "Feliz cumpleaños", m: "Ana cumplió años. Haz que la caja pase de 15 a 16.",
+      code: ["Definir edad Como Entero", "edad <- 15", "edad <- ___"], esc: { tipo: "caja", etq: "edad", tipoDato: "Entero" },
+      ops: [
+        { t: "edad + 1", ok: 1, r: { v: "edad + 1", guarda: "16" }, why: "edad + 1 toma lo que hay (15), le suma 1 y lo vuelve a guardar: 16." },
+        { t: "edad", r: { v: "edad", guarda: "15" }, why: "Le volviste a guardar lo mismo: la caja sigue en 15." },
+        { t: "\"edad + 1\"", r: { v: "\"edad + 1\"" }, why: "Entre comillas es un texto, no una cuenta. No cabe en una caja Entero." } ],
+      ap: "Una variable puede recibir su propio valor más algo: edad <- edad + 1. La caja es la misma; el valor cambia.", pista: "Usa el valor que ya tiene la caja." } ] },
+
+  { t: "Escribir y Leer", d: "Mostrar resultados y recibir datos del usuario.", niveles: [
+    { t: "Saluda bien", m: "La pantalla debe mostrar exactamente: Hola Ana",
+      code: ["nombre <- \"Ana\"", "Escribir ___"], esc: { tipo: "pantalla", esp: ["Hola Ana"] },
+      ops: [
+        { t: "\"Hola \", nombre", ok: 1, r: { sal: ["Hola Ana"] }, why: "El texto va entre comillas, la variable sin comillas, y la coma los junta." },
+        { t: "\"Hola\", nombre", r: { sal: ["HolaAna"] }, why: "PSeInt no pone espacios por ti: el espacio va dentro de las comillas." },
+        { t: "\"Hola nombre\"", r: { sal: ["Hola nombre"] }, why: "Todo lo que está entre comillas sale tal cual: nombre se quedó como texto." } ],
+      ap: "Con la coma juntas texto y variables en un Escribir. Los espacios van dentro de las comillas.", pista: "Revisa los espacios y las comillas." },
+    { t: "El juez es estricto", m: "El problema dice: lee una edad y escribe el doble. Nada más.",
+      code: ["Leer edad", "Escribir ___"], esc: { tipo: "pantalla", entrada: "15", esp: ["30"] },
+      ops: [
+        { t: "edad * 2", ok: 1, r: { sal: ["30"] }, why: "Escribiste solo lo que pide el problema." },
+        { t: "\"El doble es: \", edad * 2", r: { sal: ["El doble es: 30"] }, why: "El juez compara letra por letra. Si escribes mensajes que el problema no pide, tu salida ya no es igual: respuesta incorrecta." },
+        { t: "\"edad * 2\"", r: { sal: ["edad * 2"] }, why: "Entre comillas no se calcula nada: sale el texto tal cual." } ],
+      ap: "En un examen con juez escribe solo lo que pide la salida, exactamente igual.", pista: "Compara tu salida con la esperada, letra por letra." },
+    { t: "Leer guarda en una caja", m: "El usuario va a escribir 15. Guárdalo en la caja edad.",
+      code: ["Definir edad Como Entero", "Leer ___"], esc: { tipo: "caja", etq: "edad", tipoDato: "Entero" },
+      ops: [
+        { t: "edad", ok: 1, r: { v: "15" }, why: "Leer espera a que el usuario escriba y lo guarda en la variable edad." },
+        { t: "15", r: { v: "15" }, why: "Leer necesita el nombre de una variable donde guardar lo que escribe el usuario. Un número no es una caja." },
+        { t: "\"edad\"", r: { v: "15" }, why: "Entre comillas es un texto, no una variable: Leer no tiene dónde guardar." } ],
+      ap: "Leer variable espera a que el usuario escriba y guarda el dato en esa variable.", pista: "¿Dónde se va a guardar lo que escriba el usuario?" } ] },
+
+  { t: "Operaciones", d: "Fórmulas, potencias y el orden de las operaciones.", niveles: [
+    { t: "Área del cuadrado", m: "El puente debe medir el área de un cuadrado de lado 3.",
+      code: ["lado <- 3", "largo <- ___"], esc: { tipo: "puente", falta: "9 m", mide: 9 },
+      ops: [
+        { t: "lado ^ 2", ok: 1, r: { v: 9, txt: "9 m" }, why: "^ es potencia: lado ^ 2 = 3 × 3 = 9." },
+        { t: "lado * 2", r: { v: 6, txt: "6 m" }, why: "lado * 2 es 6: eso es el doble, no el cuadrado. El área es lado por lado." },
+        { t: "lado + 2", r: { v: 5, txt: "5 m" }, why: "3 + 2 = 5: sumar no es elevar al cuadrado." } ],
+      ap: "En PSeInt ^ es potencia: lado ^ 2 es lado por lado.", pista: "Área de un cuadrado = lado por lado." },
+    { t: "El orden importa", m: "Calcula (2 más 3) por 4: el puente debe medir 20 m.",
+      code: ["largo <- ___"], esc: { tipo: "puente", falta: "20 m", mide: 20 },
+      ops: [
+        { t: "(2 + 3) * 4", ok: 1, r: { v: 20, txt: "20 m" }, why: "El paréntesis va primero: 5 × 4 = 20." },
+        { t: "2 + 3 * 4", r: { v: 14, txt: "14 m" }, why: "Primero se multiplica: 3 × 4 = 12, más 2 da 14. Sin paréntesis no se suma primero." },
+        { t: "2 + (3 * 4)", r: { v: 14, txt: "14 m" }, why: "Ese paréntesis encierra la multiplicación, que de todos modos iba primero: 14." } ],
+      ap: "Orden: paréntesis, potencia, multiplicación y división, y al final suma y resta.", pista: "¿Qué se hace primero, la suma o la multiplicación?" },
+    { t: "El promedio", m: "El puente mide el promedio de 8, 6 y 7.",
+      code: ["c1 <- 8", "c2 <- 6", "c3 <- 7", "largo <- ___"], esc: { tipo: "puente", falta: "7 m", mide: 7 },
+      ops: [
+        { t: "(c1 + c2 + c3) / 3", ok: 1, r: { v: 7, txt: "7 m" }, why: "Primero se suma todo (21) y luego se divide entre 3: 7." },
+        { t: "c1 + c2 + c3 / 3", r: { v: 16.33, txt: "16.33 m" }, why: "Sin paréntesis solo c3 se divide: 8 + 6 + 2.33 = 16.33." },
+        { t: "(c1 + c2 + c3) * 3", r: { v: 63, txt: "63 m" }, why: "El promedio se divide entre la cantidad de datos, no se multiplica." } ],
+      ap: "El promedio lleva paréntesis: primero se suma todo y luego se divide.", pista: "Sin paréntesis, ¿qué se divide?" } ] },
+
+  { t: "MOD y división", d: "Repartir, lo que sobra y los números pares.", niveles: [
+    { t: "Los dulces que sobran", m: "Reparte 17 dulces entre 5 niños y abre la puerta de los que sobran.",
+      code: ["dulces <- 17", "ninos <- 5", "sobran <- dulces ___ ninos"], esc: { tipo: "puertas", puertas: ["0", "1", "2", "3", "4"] },
+      ops: [
+        { t: "MOD", ok: 1, r: { p: 2 }, why: "17 MOD 5 = 2: el 5 cabe 3 veces en 17 y sobran 2." },
+        { t: "/", r: { p: null, dice: "17 / 5 = 3.4" }, why: "17 / 5 es 3.4: no es lo que sobra, y no hay puerta 3.4." },
+        { t: "-", r: { p: null, dice: "17 - 5 = 12" }, why: "Restar no reparte: 17 - 5 = 12 y esa puerta no existe." } ],
+      ap: "MOD da el residuo de una división: 17 MOD 5 = 2.", pista: "Buscas lo que sobra al repartir." },
+    { t: "Minutos a horas", m: "Son 135 minutos. Abre la puerta de las horas completas.",
+      code: ["minutos <- 135", "horas <- ___"], esc: { tipo: "puertas", puertas: ["0", "1", "2", "3"] },
+      ops: [
+        { t: "trunc(minutos / 60)", ok: 1, r: { p: 2 }, why: "135 / 60 = 2.25 y trunc le quita los decimales: 2 horas completas." },
+        { t: "minutos MOD 60", r: { p: null, dice: "135 MOD 60 = 15" }, why: "MOD te da los minutos que sobran (15), no las horas." },
+        { t: "minutos / 60", r: { p: null, dice: "135 / 60 = 2.25" }, why: "La división normal da 2.25. Para horas completas hay que quitar los decimales con trunc." } ],
+      ap: "trunc(a / b) da cuántas veces cabe completo; a MOD b da lo que sobra.", pista: "Horas completas: sin decimales." },
+    { t: "¿Par o impar?", m: "El número es 14. Entra por la puerta correcta.",
+      code: ["n <- 14", "Si n MOD 2 = ___ Entonces", "    Escribir \"PAR\"", "SiNo", "    Escribir \"IMPAR\"", "FinSi"], esc: { tipo: "puertas", puertas: ["PAR", "IMPAR"] },
+      ops: [
+        { t: "0", ok: 1, r: { p: 0 }, why: "14 MOD 2 = 0: al dividir entre 2 no sobra nada, así que es par." },
+        { t: "1", r: { p: 1 }, why: "14 MOD 2 es 0, no 1: la condición es falsa y se va al SiNo, IMPAR." },
+        { t: "2", r: { p: 1 }, why: "El residuo de dividir entre 2 solo puede ser 0 o 1. Nunca es 2, así que siempre saldría IMPAR." } ],
+      ap: "Un número es par si n MOD 2 = 0.", pista: "¿Cuánto sobra al dividir 14 entre 2?" } ] },
+
+  { t: "Decisiones: Si y SiNo", d: "Elegir un camino según una condición.", niveles: [
+    { t: "La frontera del 7", m: "Se pasa con 7. La calificación es exactamente 7.",
+      code: ["cal <- 7", "Si cal ___ 7 Entonces", "    Escribir \"APROBADO\"", "SiNo", "    Escribir \"REPROBADO\"", "FinSi"], esc: { tipo: "puertas", puertas: ["APROBADO", "REPROBADO"] },
+      ops: [
+        { t: ">=", ok: 1, r: { p: 0 }, why: "7 >= 7 es verdadero: con 7 o más se aprueba." },
+        { t: ">", r: { p: 1 }, why: "7 > 7 es falso: con > el 7 sale reprobado. Siempre prueba el caso límite." },
+        { t: "<", r: { p: 1 }, why: "7 < 7 es falso, así que se va al SiNo: REPROBADO. Además la condición está al revés." } ],
+      ap: "Prueba siempre el número justo en la frontera. \"7 o más\" se escribe >= 7.", pista: "Con 7, ¿la condición es verdadera?" },
+    { t: "El descuento", m: "Si la compra pasa de $500 se descuenta 10%. La compra es de $600.",
+      code: ["total <- 600", "Si total > 500 Entonces", "    total <- total - total * ___", "FinSi"], esc: { tipo: "puente", falta: "$540", mide: 540 },
+      ops: [
+        { t: "0.10", ok: 1, r: { v: 540, txt: "$540" }, why: "600 × 0.10 = 60 y 600 - 60 = 540." },
+        { t: "10", r: { v: -5400, txt: "$-5400" }, why: "total * 10 = 6000, y 600 - 6000 da -5400. El 10% se escribe 0.10." },
+        { t: "0.90", r: { v: 60, txt: "$60" }, why: "total * 0.90 es 540, y 600 - 540 deja 60: le quitaste el 90%." } ],
+      ap: "Un porcentaje se escribe como decimal: 10% = 0.10. Un Si sin SiNo solo hace algo cuando se cumple.", pista: "10% como decimal." },
+    { t: "Tres caminos", m: "La calificación es 8. Llega a la puerta correcta.",
+      code: ["cal <- 8", "Si cal >= 9 Entonces", "    Escribir \"EXCELENTE\"", "SiNo", "    Si cal ___ 7 Entonces", "        Escribir \"APROBADO\"", "    SiNo", "        Escribir \"REPROBADO\"", "    FinSi", "FinSi"],
+      esc: { tipo: "puertas", puertas: ["EXCELENTE", "APROBADO", "REPROBADO"] },
+      ops: [
+        { t: ">=", ok: 1, r: { p: 1 }, why: "8 no es >= 9, así que entra al SiNo; ahí 8 >= 7 es verdadero: APROBADO." },
+        { t: "<", r: { p: 2 }, why: "8 < 7 es falso y se va a REPROBADO aunque pasó." },
+        { t: "=", r: { p: 2 }, why: "8 = 7 es falso: con = solo aprobaría quien saque exactamente 7." } ],
+      ap: "Para tres casos se pone un Si dentro del SiNo, empezando por el caso más alto.", pista: "Sigue el camino con cal = 8." } ] },
+
+  { t: "Varios casos: Y, O, Segun", d: "Juntar condiciones y elegir entre muchos casos.", niveles: [
+    { t: "El juego mecánico", m: "Para subir necesitas 10 años o más Y medir 140 cm o más.",
+      code: ["edad <- 12", "estatura <- 130", "Si edad >= 10 ___ estatura >= 140 Entonces", "    Escribir \"PUEDE SUBIR\"", "SiNo", "    Escribir \"NO PUEDE SUBIR\"", "FinSi"],
+      esc: { tipo: "puertas", puertas: ["PUEDE SUBIR", "NO PUEDE SUBIR"] },
+      ops: [
+        { t: "Y", ok: 1, r: { p: 1 }, why: "Con Y se tienen que cumplir las dos: tiene la edad pero no la estatura, así que no sube." },
+        { t: "O", r: { p: 0 }, why: "Con O basta con una: lo dejaste subir aunque mide 130 cm." },
+        { t: "NO", r: { p: null, dice: "Error de sintaxis" }, why: "NO no une dos condiciones: niega una sola. Para unir se usa Y u O." } ],
+      ap: "Y: se cumplen las dos. O: basta con una. NO: lo contrario.", pista: "¿Se tienen que cumplir las dos o basta con una?" },
+    { t: "Fin de semana", m: "Hoy es domingo. ¿Hay escuela?",
+      code: ["dia <- \"domingo\"", "Si dia = \"sabado\" ___ dia = \"domingo\" Entonces", "    Escribir \"DESCANSO\"", "SiNo", "    Escribir \"ESCUELA\"", "FinSi"], esc: { tipo: "puertas", puertas: ["DESCANSO", "ESCUELA"] },
+      ops: [
+        { t: "O", ok: 1, r: { p: 0 }, why: "Basta con que sea sábado O domingo para descansar." },
+        { t: "Y", r: { p: 1 }, why: "Con Y tendría que ser sábado y domingo a la vez: eso nunca pasa." },
+        { t: "=", r: { p: null, dice: "Error de sintaxis" }, why: "= compara dos valores; no sirve para unir dos condiciones." } ],
+      ap: "Usa O cuando cualquiera de las condiciones sirve.", pista: "¿Puede ser sábado y domingo al mismo tiempo?" },
+    { t: "El menú con Segun", m: "La opción elegida es 2. Debe salir Pizza.",
+      code: ["opcion <- 2", "Segun opcion Hacer", "    1: Escribir \"Tacos\"", "    ___: Escribir \"Pizza\"", "    De Otro Modo: Escribir \"Nada\"", "FinSegun"], esc: { tipo: "pantalla", esp: ["Pizza"] },
+      ops: [
+        { t: "2", ok: 1, r: { sal: ["Pizza"] }, why: "opcion vale 2 y coincide con el caso 2." },
+        { t: "3", r: { sal: ["Nada"] }, why: "opcion vale 2 y ningún caso es 2, así que se va a De Otro Modo." },
+        { t: "Pizza", r: { err: "Error: Pizza no es un valor de opcion (sin comillas es una variable que no existe)." }, why: "Los casos de Segun son los valores que puede tomar la variable (1, 2, 3...), no lo que se va a escribir." } ],
+      ap: "Segun revisa el valor de una variable y ejecuta el caso que coincide; si ninguno coincide, va a De Otro Modo.", pista: "¿Cuánto vale opcion?" } ] },
+
+  { t: "Ciclos: Mientras, Para, Repetir", d: "Repetir pasos sin escribirlos muchas veces.", niveles: [
+    { t: "Mientras avanzas", m: "avanza() mueve a tu personaje una casilla. Debe llegar a la meta y detenerse.",
+      code: ["i <- 0", "Mientras i < 5 Hacer", "    avanza()", "    i <- ___", "FinMientras"], esc: { tipo: "camino", n: 5, marcas: { 4: "meta" } },
+      ops: [
+        { t: "i + 1", ok: 1, r: { pasos: [0, 1, 2, 3, 4] }, why: "i sube de 1 en 1: da 5 vueltas y se detiene justo en la meta." },
+        { t: "i - 1", r: { pasos: [0, 1, 2, 3, 4, 5], dice: "i nunca llega a 5" }, why: "i baja en vez de subir: nunca llega a 5, el ciclo no termina y seguiste avanzando hasta caer." },
+        { t: "i", r: { pasos: [0, 1, 2, 3, 4, 5], dice: "i nunca cambia" }, why: "i se queda en 0 para siempre: i < 5 siempre es verdadero y el ciclo no termina." } ],
+      ap: "Dentro de un Mientras algo tiene que cambiar para que la condición se vuelva falsa; si no, el ciclo es infinito.", pista: "¿Qué tiene que pasar para que el ciclo se detenga?" },
+    { t: "De dos en dos", m: "pisa(i) salta a la casilla i. Junta las gemas sin pisar trampas.",
+      code: ["Para i <- 2 Hasta 8 Con Paso ___ Hacer", "    pisa(i)", "FinPara"],
+      esc: { tipo: "camino", n: 9, marcas: { 1: "trampa", 2: "gema", 3: "trampa", 4: "gema", 5: "trampa", 6: "gema", 7: "trampa", 8: "gema" } },
+      ops: [
+        { t: "2", ok: 1, r: { pasos: [2, 4, 6, 8] }, why: "Con paso 2 pisas 2, 4, 6 y 8: todas las gemas." },
+        { t: "1", r: { pasos: [2, 3] }, why: "Con paso 1 pisas 2, 3, 4...: el 3 es trampa." },
+        { t: "3", r: { pasos: [2, 5] }, why: "Con paso 3 pisas 2, 5, 8: el 5 es trampa." } ],
+      ap: "Para i <- inicio Hasta fin Con Paso p: la variable empieza, avanza de p en p y se detiene al pasar el fin.", pista: "Las gemas están en las casillas pares." },
+    { t: "El acumulador", m: "El puente mide 1 + 2 + 3 + 4 + 5.",
+      code: ["suma <- 0", "Para i <- 1 Hasta 5 Hacer", "    suma <- ___", "FinPara"], esc: { tipo: "puente", falta: "15 m", mide: 15 },
+      ops: [
+        { t: "suma + i", ok: 1, r: { v: 15, txt: "15 m" }, why: "En cada vuelta suma crece: 1, 3, 6, 10, 15." },
+        { t: "i", r: { v: 5, txt: "5 m" }, why: "suma <- i solo guarda el último i: al final vale 5." },
+        { t: "suma + 1", r: { v: 5, txt: "5 m" }, why: "Así solo cuentas vueltas (5), no sumas los números." } ],
+      ap: "Un acumulador empieza en 0 y en cada vuelta suma algo: suma <- suma + i.", pista: "Cada vuelta debe agregar el valor de i." },
+    { t: "Repetir hasta llegar", m: "Debe avanzar 4 casillas y quedarse en la meta.",
+      code: ["pasos <- 0", "Repetir", "    avanza()", "    pasos <- pasos + 1", "Hasta Que pasos ___ 4"], esc: { tipo: "camino", n: 5, marcas: { 3: "meta", 4: "trampa" } },
+      ops: [
+        { t: "=", ok: 1, r: { pasos: [0, 1, 2, 3] }, why: "Repite hasta que pasos = 4: cuatro avances y se detiene en la meta." },
+        { t: "<", r: { pasos: [0], dice: "1 < 4 ya es verdadero" }, why: "Repetir se detiene cuando la condición es verdadera: 1 < 4 ya es verdadero y paró a la primera." },
+        { t: ">", r: { pasos: [0, 1, 2, 3, 4] }, why: "Con > se detiene hasta que pasos sea 5: una vuelta de más y pisas la trampa." } ],
+      ap: "Repetir ... Hasta Que se ejecuta al menos una vez y se detiene cuando la condición se vuelve verdadera.", pista: "Repetir se detiene cuando la condición es VERDADERA." } ] },
+
+  { t: "Texto", d: "Medir y transformar textos.", niveles: [
+    { t: "¿Cuántas letras?", m: "El puente mide cuántas letras tiene el nombre.",
+      code: ["nombre <- \"Valeria\"", "largo <- ___"], esc: { tipo: "puente", falta: "7 m", mide: 7 },
+      ops: [
+        { t: "Longitud(nombre)", ok: 1, r: { v: 7, txt: "7 m" }, why: "Valeria tiene 7 letras." },
+        { t: "Longitud(\"nombre\")", r: { v: 6, txt: "6 m" }, why: "Entre comillas mides la palabra \"nombre\" (6 letras), no lo que guarda la variable." },
+        { t: "nombre", r: { v: NaN, txt: "\"Valeria\"" }, why: "nombre es texto, no un número: el puente no puede medir \"Valeria\" metros." } ],
+      ap: "Longitud(texto) dice cuántas letras tiene.", pista: "Hay una función que cuenta letras." },
+    { t: "En mayúsculas", m: "La pantalla debe mostrar: HOLA",
+      code: ["saludo <- \"hola\"", "Escribir ___"], esc: { tipo: "pantalla", esp: ["HOLA"] },
+      ops: [
+        { t: "Mayusculas(saludo)", ok: 1, r: { sal: ["HOLA"] }, why: "Mayusculas convierte todo el texto." },
+        { t: "Minusculas(saludo)", r: { sal: ["hola"] }, why: "Minusculas lo deja en minúsculas." },
+        { t: "Mayusculas(\"saludo\")", r: { sal: ["SALUDO"] }, why: "Entre comillas conviertes la palabra \"saludo\", no lo que guarda la variable." } ],
+      ap: "Mayusculas y Minusculas convierten un texto.", pista: "Usa la variable, sin comillas." },
+    { t: "Jefe final: la calificación", m: "El examen vale 60% y las tareas 40%. Examen 8, tareas 6.",
+      code: ["examen <- 8", "tareas <- 6", "cal <- examen * ___ + tareas * 0.4", "Escribir \"Final: \", cal"], esc: { tipo: "pantalla", esp: ["Final: 7.2"] },
+      ops: [
+        { t: "0.6", ok: 1, r: { sal: ["Final: 7.2"] }, why: "8 × 0.6 = 4.8 y 6 × 0.4 = 2.4: en total 7.2." },
+        { t: "60", r: { sal: ["Final: 482.4"] }, why: "60% se escribe 0.6. Con 60 multiplicaste por sesenta." },
+        { t: "6", r: { sal: ["Final: 50.4"] }, why: "6 no es 60%: 60% es 0.6." } ],
+      ap: "Juntaste variables, porcentajes y Escribir: así son los problemas del examen.", pista: "60% como decimal." } ] },
+  ] },
+
+// =====================================================================================  MUNDO 2 · C++ BÁSICO
+{ id: "cppb", nombre: "C++ básico", color: "#14b8a6", lang: "cpp",
+  desc: "Niveles 1 a 7 de tu temario: el programa, tipos, decisiones, ciclos, vectores, matrices, strings y funciones.",
+  unidades: [
+  { t: "Mi primer programa", d: "La plantilla, cout, endl y cin.", niveles: [
+    { t: "El punto y coma", m: "Haz que el programa compile y muestre: Hola",
+      code: ["#include <iostream>", "using namespace std;", "int main() {", "    cout << \"Hola\" ___", "    return 0;", "}"], esc: { tipo: "pantalla", esp: ["Hola"] },
+      ops: [
+        { t: "<< endl;", ok: 1, r: { sal: ["Hola"] }, why: "La instrucción termina con punto y coma y compila." },
+        { t: "<< endl", r: { err: "error: expected ';' before 'return'" }, why: "Casi todas las líneas de C++ terminan en punto y coma. Sin él no compila." },
+        { t: ">> endl;", r: { err: "error: no match for 'operator>>'" }, why: "cout usa << (las flechas van hacia la pantalla). >> es para cin." } ],
+      ap: "La plantilla: #include, using namespace std, int main() { ... return 0; }. Cada instrucción termina con ;", pista: "¿Cómo terminan las instrucciones en C++?" },
+    { t: "Dos renglones", m: "Debe salir Hola en un renglón y Adios en el siguiente.",
+      code: ["cout << \"Hola\"___;", "cout << \"Adios\" << endl;"], esc: { tipo: "pantalla", esp: ["Hola", "Adios"] },
+      ops: [
+        { t: "<< endl", ok: 1, r: { sal: ["Hola", "Adios"] }, why: "endl baja de renglón." },
+        { t: "(nada)", r: { sal: ["HolaAdios"] }, why: "cout no baja de renglón solo: sin endl todo sale pegado." },
+        { t: "<< \" \"", r: { sal: ["Hola Adios"] }, why: "Un espacio no es un salto de línea." } ],
+      ap: "endl (o \"\\n\") baja de renglón; cout no lo hace solo.", pista: "¿Qué hace que el texto baje de renglón?" },
+    { t: "Leer con cin", m: "El usuario escribe 15. Guárdalo en edad.",
+      code: ["int edad;", "cin ___ edad;"], esc: { tipo: "caja", etq: "edad", tipoDato: "int" },
+      ops: [
+        { t: ">>", ok: 1, r: { v: "15" }, why: "cin >> edad: las flechas apuntan a la variable porque el dato entra a la caja." },
+        { t: "<<", r: { v: "15" }, why: "cin usa >>. Con << las flechas van al revés y no compila." },
+        { t: "=", r: { v: "15" }, why: "cin = edad no lee nada: no compila." } ],
+      ap: "cin >> variable; lee lo que escribe el usuario.", pista: "Las flechas apuntan hacia donde va el dato." } ] },
+
+  { t: "Tipos de datos y operadores", d: "int, double, long long, división entera, % y operadores lógicos.", niveles: [
+    { t: "Elige el tipo", m: "Guarda una estatura de 1.68 m sin perder decimales.",
+      code: ["___ estatura = 1.68;"], esc: { tipo: "caja", etq: "estatura", tipoDato: "?" },
+      ops: [
+        { t: "double", ok: 1, r: { v: "1.68" }, why: "double guarda números con decimales." },
+        { t: "int", r: { v: "1.68", guarda: "1" }, why: "En un int los decimales se cortan sin avisar: guardó 1." },
+        { t: "string", r: { v: "1.68" }, why: "string guarda texto entre comillas. Un 1.68 sin comillas no compila como string." } ],
+      ap: "int: enteros. double: decimales. string: texto. char: una letra. bool: true o false.", pista: "Tiene decimales." },
+    { t: "La división entera", m: "El puente debe medir 7 entre 2.",
+      code: ["cout << ___;"], esc: { tipo: "puente", falta: "3.5 m", mide: 3.5 },
+      ops: [
+        { t: "7.0 / 2", ok: 1, r: { v: 3.5, txt: "3.5 m" }, why: "Con un double en la división, el resultado conserva los decimales." },
+        { t: "7 / 2", r: { v: 3, txt: "3 m" }, why: "Entero entre entero da entero: 7 / 2 = 3. Los decimales se pierden." },
+        { t: "7 % 2", r: { v: 1, txt: "1 m" }, why: "% es el residuo (1), no la división." } ],
+      ap: "int / int da int. Si quieres decimales, al menos uno debe ser double: 7.0 / 2 = 3.5.", pista: "Cuidado con dividir dos enteros." },
+    { t: "Números gigantes", m: "Se vendieron 3,000,000,000 de boletos. Guárdalo sin que explote.",
+      code: ["___ boletos = 3000000000;", "cout << boletos;"], esc: { tipo: "contador", titulo: "BOLETOS VENDIDOS", nota: "un int solo llega a 2,147,483,647" },
+      ops: [
+        { t: "long long", ok: 1, r: { txt: "3,000,000,000" }, why: "long long llega a unos 9 × 10^18: el número cabe." },
+        { t: "int", r: { txt: "-1,294,967,296", sube: 2147483647, dice: "¡Desbordamiento!" }, why: "Un int solo llega a 2,147,483,647. Al pasarse se desborda y da un número negativo sin sentido." },
+        { t: "short", r: { txt: "24,064", sube: 32767, dice: "¡Desbordamiento!" }, why: "short solo llega a 32,767: el número se desborda por completo." } ],
+      ap: "Si el número pasa de 2 mil millones, usa long long.", pista: "Lee la nota del límite de int." },
+    { t: "Lo que sobra", m: "17 dulces entre 5 niños: el puente mide lo que sobra.",
+      code: ["int sobran = 17 ___ 5;"], esc: { tipo: "puente", falta: "2 m", mide: 2 },
+      ops: [
+        { t: "%", ok: 1, r: { v: 2, txt: "2 m" }, why: "17 % 5 = 2." },
+        { t: "/", r: { v: 3, txt: "3 m" }, why: "17 / 5 = 3 es a cuántos dulces le toca a cada niño, no lo que sobra." },
+        { t: "-", r: { v: 12, txt: "12 m" }, why: "17 - 5 = 12: restar no reparte." } ],
+      ap: "% da el residuo: 17 % 5 = 2.", pista: "El operador del residuo." },
+    { t: "Y, O", m: "Para subir necesitas 10 años o más y medir 140 cm o más.",
+      code: ["int edad = 12, estatura = 130;", "if (edad >= 10 ___ estatura >= 140)", "    cout << \"SUBE\";", "else", "    cout << \"NO SUBE\";"], esc: { tipo: "puertas", puertas: ["SUBE", "NO SUBE"] },
+      ops: [
+        { t: "&&", ok: 1, r: { p: 1 }, why: "&& exige las dos condiciones: mide 130, así que no sube." },
+        { t: "||", r: { p: 0 }, why: "|| deja pasar con una sola condición: lo subiste aunque mide 130 cm." },
+        { t: "!", r: { p: null, dice: "no compila" }, why: "! niega una condición; no une dos. Se usa && (y) o || (o)." } ],
+      ap: "&& = y, || = o, ! = no.", pista: "¿Las dos o basta con una?" } ] },
+
+  { t: "Decisiones y ciclos", d: "if, else if, for, while, acumuladores y dígitos.", niveles: [
+    { t: "= no es ==", m: "La clave es 3. El programa debe decir que NO es 7.",
+      code: ["int clave = 3;", "if (clave ___ 7)", "    cout << \"ES 7\";", "else", "    cout << \"NO ES 7\";"], esc: { tipo: "puertas", puertas: ["ES 7", "NO ES 7"] },
+      ops: [
+        { t: "==", ok: 1, r: { p: 1 }, why: "== compara: 3 == 7 es falso y se va al else." },
+        { t: "=", r: { p: 0 }, why: "Un solo = no compara: guarda 7 en clave y la condición queda siempre verdadera. Compila, pero está mal." },
+        { t: "!=", r: { p: 0 }, why: "!= significa diferente: 3 != 7 es verdadero y dice ES 7." } ],
+      ap: "Para comparar se usa ==. Un solo = guarda un valor.", pista: "Comparar no es lo mismo que guardar." },
+    { t: "else if", m: "La calificación es 8. Llega a la puerta correcta.",
+      code: ["double cal = 8;", "if (cal >= 9) cout << \"EXCELENTE\";", "else if (cal ___ 7) cout << \"APROBADO\";", "else cout << \"REPROBADO\";"], esc: { tipo: "puertas", puertas: ["EXCELENTE", "APROBADO", "REPROBADO"] },
+      ops: [
+        { t: ">=", ok: 1, r: { p: 1 }, why: "8 no llega a 9, pero 8 >= 7 es verdadero: APROBADO." },
+        { t: "<", r: { p: 2 }, why: "8 < 7 es falso: cae en el último else aunque pasó." },
+        { t: "==", r: { p: 2 }, why: "8 == 7 es falso: solo aprobaría quien saque exactamente 7." } ],
+      ap: "else if revisa otro caso cuando el anterior no se cumplió; empieza por la condición más alta.", pista: "Sigue el camino con cal = 8." },
+    { t: "Saltos de 2", m: "pisa(i) salta a la casilla i. Junta las gemas.",
+      code: ["for (int i = 0; i <= 8; ___)", "    pisa(i);"],
+      esc: { tipo: "camino", n: 9, marcas: { 0: "gema", 1: "trampa", 2: "gema", 3: "trampa", 4: "gema", 5: "trampa", 6: "gema", 7: "trampa", 8: "gema" } },
+      ops: [
+        { t: "i += 2", ok: 1, r: { pasos: [0, 2, 4, 6, 8] }, why: "i += 2 avanza de 2 en 2: 0, 2, 4, 6, 8." },
+        { t: "i++", r: { pasos: [0, 1] }, why: "i++ avanza de 1 en 1: la casilla 1 es trampa." },
+        { t: "i--", r: { pasos: [0, -1] }, why: "i-- va hacia atrás: -1 está fuera del camino." } ],
+      ap: "for (inicio; condición; cambio). i += 2 avanza de 2 en 2.", pista: "Las gemas están en las casillas pares." },
+    { t: "while sin fin", m: "avanza() mueve una casilla. Debe detenerse en la meta.",
+      code: ["int i = 0;", "while (i < 5) {", "    avanza();", "    ___", "}"], esc: { tipo: "camino", n: 5, marcas: { 4: "meta" } },
+      ops: [
+        { t: "i++;", ok: 1, r: { pasos: [0, 1, 2, 3, 4] }, why: "i sube en cada vuelta y el ciclo termina cuando llega a 5." },
+        { t: "// (nada)", r: { pasos: [0, 1, 2, 3, 4, 5], dice: "i siempre vale 0" }, why: "i nunca cambia: i < 5 siempre es verdadero y el ciclo no termina." },
+        { t: "i--;", r: { pasos: [0, 1, 2, 3, 4, 5], dice: "i va bajando" }, why: "i baja: nunca llega a 5 y seguiste avanzando hasta caer." } ],
+      ap: "En un while, algo debe cambiar para que la condición se vuelva falsa.", pista: "¿Cuándo termina el while?" },
+    { t: "Acumular", m: "El puente mide 1 + 2 + 3 + 4 + 5.",
+      code: ["int suma = 0;", "for (int i = 1; i <= 5; i++)", "    suma ___ i;"], esc: { tipo: "puente", falta: "15 m", mide: 15 },
+      ops: [
+        { t: "+=", ok: 1, r: { v: 15, txt: "15 m" }, why: "suma += i es suma = suma + i: 1, 3, 6, 10, 15." },
+        { t: "=", r: { v: 5, txt: "5 m" }, why: "suma = i solo guarda el último valor: 5." },
+        { t: "-=", r: { v: -15, txt: "-15 m" }, why: "-= resta: termina en -15." } ],
+      ap: "suma += i es lo mismo que suma = suma + i.", pista: "Asignación compuesta." },
+    { t: "El último dígito", m: "El puente mide el último dígito de 472.",
+      code: ["int n = 472;", "int ultimo = n ___ 10;"], esc: { tipo: "puente", falta: "2 m", mide: 2 },
+      ops: [
+        { t: "%", ok: 1, r: { v: 2, txt: "2 m" }, why: "472 % 10 = 2: el residuo de dividir entre 10 es el último dígito." },
+        { t: "/", r: { v: 47, txt: "47 m" }, why: "n / 10 = 47: quita el último dígito, no lo saca." },
+        { t: "*", r: { v: 4720, txt: "4720 m" }, why: "n * 10 agrega un cero al final." } ],
+      ap: "n % 10 da el último dígito; n / 10 lo quita.", pista: "Residuo de dividir entre 10." } ] },
+
+  { t: "Vectores", d: "Índices desde 0, size, push_back y recorridos.", niveles: [
+    { t: "Tres puertas", m: "Abre la última puerta.",
+      code: ["vector<int> puertas(3);", "abre(puertas[___]);   // la última"], esc: { tipo: "puertas", puertas: ["0", "1", "2"] },
+      ops: [
+        { t: "2", ok: 1, r: { p: 2 }, why: "Un vector de 3 tiene índices 0, 1 y 2: el último es el 2." },
+        { t: "3", r: { p: null, dice: "puertas[3] no existe" }, why: "Un vector de 3 tiene índices 0, 1 y 2. El 3 está fuera: tu programa lee basura o truena." },
+        { t: "1", r: { p: 1 }, why: "El índice 1 es la segunda puerta: se cuenta desde 0." } ],
+      ap: "Los índices empiezan en 0. En un vector de n elementos, el último es n - 1.", pista: "Se cuenta desde 0." },
+    { t: "¿Cuántos hay?", m: "El puente mide cuántos elementos tiene v.",
+      code: ["vector<int> v = {7, 8, 15, 16};", "int largo = v.___;"], esc: { tipo: "puente", falta: "4 m", mide: 4 },
+      ops: [
+        { t: "size()", ok: 1, r: { v: 4, txt: "4 m" }, why: "size() da cuántos elementos hay: 4." },
+        { t: "back()", r: { v: 16, txt: "16 m" }, why: "back() da el último elemento (16), no cuántos hay." },
+        { t: "front()", r: { v: 7, txt: "7 m" }, why: "front() da el primer elemento (7)." } ],
+      ap: "v.size() da cuántos elementos hay; front() y back() dan el primero y el último.", pista: "Buscas la cantidad, no un elemento." },
+    { t: "Recorre el vector", m: "pisa(i) salta a la casilla i. Pisa las 5 casillas del vector.",
+      code: ["vector<int> v(5);", "for (int i = 0; i ___ v.size(); i++)", "    pisa(i);"], esc: { tipo: "camino", n: 5, marcas: { 0: "gema", 1: "gema", 2: "gema", 3: "gema", 4: "gema" } },
+      ops: [
+        { t: "<", ok: 1, r: { pasos: [0, 1, 2, 3, 4] }, why: "i va de 0 a 4: justo los índices del vector." },
+        { t: "<=", r: { pasos: [0, 1, 2, 3, 4, 5] }, why: "Con <= llegas a i = 5, que ya está fuera del vector." },
+        { t: ">", r: { pasos: [], dice: "0 > 5 es falso" }, why: "0 > 5 es falso desde el inicio: el ciclo ni siquiera empieza." } ],
+      ap: "Para recorrer un vector: for (int i = 0; i < v.size(); i++).", pista: "El último índice es size() - 1." },
+    { t: "Agregar al final", m: "La pantalla debe mostrar el tamaño: 1",
+      code: ["vector<int> v;", "v.___(5);", "cout << v.size();"], esc: { tipo: "pantalla", esp: ["1"] },
+      ops: [
+        { t: "push_back", ok: 1, r: { sal: ["1"] }, why: "push_back agrega el 5 al final: ahora hay 1 elemento." },
+        { t: "pop_back", r: { err: "pop_back sobre un vector vacío: comportamiento indefinido" }, why: "pop_back quita el último, y v está vacío: no hay nada que quitar." },
+        { t: "size", r: { err: "error: size() no recibe valores" }, why: "size() solo dice cuántos hay; no agrega nada." } ],
+      ap: "push_back agrega al final; pop_back quita el último.", pista: "Queremos agregar." } ] },
+
+  { t: "Matrices", d: "Filas, columnas, diagonales y vecinos con dx/dy.", niveles: [
+    { t: "Fila y columna", m: "Ve a la fila 1, última columna.",
+      code: ["vector<vector<int>> m(3, vector<int>(3));", "ve_a(m[1][___]);"], esc: { tipo: "rejilla", f: 3, c: 3, ini: [2, 0], meta: [1, 2] },
+      ops: [
+        { t: "2", ok: 1, r: { ruta: [[1, 0], [1, 1], [1, 2]] }, why: "Las columnas van de 0 a 2: la última es la 2." },
+        { t: "3", r: { ruta: [[1, 0], [1, 1], [1, 2], [1, 3]] }, why: "Las columnas van de 0 a 2: m[1][3] está fuera de la matriz." },
+        { t: "1", r: { ruta: [[1, 0], [1, 1]] }, why: "m[1][1] es el centro, no la última columna." } ],
+      ap: "m[fila][columna], y las dos empiezan en 0.", pista: "3 columnas: 0, 1 y 2." },
+    { t: "Direcciones dx / dy", m: "Muévete una casilla a la derecha, hacia la meta.",
+      code: ["vector<int> dx = {-1, 1, 0, 0};  // fila", "vector<int> dy = {0, 0, -1, 1};  // columna", "int k = ___;", "mueve(dx[k], dy[k]);"],
+      esc: { tipo: "rejilla", f: 3, c: 3, ini: [1, 1], meta: [1, 2], muros: [[0, 1]], trampas: [[1, 0]] },
+      ops: [
+        { t: "3", ok: 1, r: { ruta: [[1, 2]] }, why: "k = 3: dx = 0 (misma fila) y dy = 1 (una columna a la derecha)." },
+        { t: "0", r: { ruta: [[0, 1]] }, why: "k = 0 es arriba (fila - 1), y ahí hay un muro." },
+        { t: "2", r: { ruta: [[1, 0]] }, why: "k = 2 es a la izquierda (columna - 1): trampa." } ],
+      ap: "Con dx y dy recorres los vecinos: nueva fila = fila + dx[k], nueva columna = columna + dy[k].", pista: "Derecha: misma fila, columna + 1." },
+    { t: "La diagonal", m: "Pisa solo la diagonal principal.",
+      code: ["for (int i = 0; i < 3; i++)", "    pisa(m[i][___]);"],
+      esc: { tipo: "rejilla", f: 3, c: 3, ini: [0, 0], meta: [2, 2], trampas: [[0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1]] },
+      ops: [
+        { t: "i", ok: 1, r: { ruta: [[0, 0], [1, 1], [2, 2]] }, why: "En la diagonal principal la fila y la columna son iguales: m[i][i]." },
+        { t: "0", r: { ruta: [[0, 0], [1, 0]] }, why: "m[i][0] es la primera columna completa, no la diagonal." },
+        { t: "2 - i", r: { ruta: [[0, 2]] }, why: "m[i][2 - i] es la diagonal secundaria." } ],
+      ap: "Diagonal principal: m[i][i]. Diagonal secundaria: m[i][n - 1 - i].", pista: "Fila y columna iguales." } ] },
+
+  { t: "Strings", d: "Leer texto, medirlo y acceder a cada letra.", niveles: [
+    { t: "Nombre completo", m: "Lee el nombre completo y salúdalo.",
+      code: ["string nombre;", "___", "cout << \"Hola \" << nombre;"], esc: { tipo: "pantalla", entrada: "Ana Sofía", esp: ["Hola Ana Sofía"] },
+      ops: [
+        { t: "getline(cin, nombre);", ok: 1, r: { sal: ["Hola Ana Sofía"] }, why: "getline lee la línea completa, con espacios." },
+        { t: "cin >> nombre;", r: { sal: ["Hola Ana"] }, why: "cin >> lee una sola palabra: se detiene en el primer espacio." },
+        { t: "cin << nombre;", r: { err: "error: no match for 'operator<<'" }, why: "cin usa >>, y aun así solo leería una palabra." } ],
+      ap: "cin >> lee una palabra; getline(cin, s) lee la línea completa.", pista: "El nombre tiene un espacio." },
+    { t: "Largo del texto", m: "El puente mide cuántas letras tiene s.",
+      code: ["string s = \"Valeria\";", "int largo = ___;"], esc: { tipo: "puente", falta: "7 m", mide: 7 },
+      ops: [
+        { t: "s.size()", ok: 1, r: { v: 7, txt: "7 m" }, why: "Valeria tiene 7 letras." },
+        { t: "s.size() - 1", r: { v: 6, txt: "6 m" }, why: "size() - 1 es el índice de la última letra, no la cantidad." },
+        { t: "s[7]", r: { v: NaN, txt: "?" }, why: "s[7] es una letra (y está fuera: van de s[0] a s[6]), no el largo." } ],
+      ap: "s.size() da cuántas letras tiene; la última está en s[s.size() - 1].", pista: "Igual que en un vector." },
+    { t: "La primera letra", m: "La pantalla debe mostrar: V",
+      code: ["string s = \"Valeria\";", "cout << s[___];"], esc: { tipo: "pantalla", esp: ["V"] },
+      ops: [
+        { t: "0", ok: 1, r: { sal: ["V"] }, why: "La primera letra está en el índice 0." },
+        { t: "1", r: { sal: ["a"] }, why: "s[1] es la segunda letra." },
+        { t: "7", r: { sal: [""] }, why: "s[7] está justo después de la última letra: no imprime nada útil." } ],
+      ap: "Cada letra tiene su índice desde 0: s[0] es la primera.", pista: "Se cuenta desde 0." } ] },
+
+  { t: "Funciones y recursión", d: "return, paso por referencia y caso base.", niveles: [
+    { t: "Regresa el valor", m: "doble(4) debe dar 8 y main lo imprime.",
+      code: ["int doble(int x) {", "    ___", "}", "int main() { cout << doble(4); }"], esc: { tipo: "pantalla", esp: ["8"] },
+      ops: [
+        { t: "return x * 2;", ok: 1, r: { sal: ["8"] }, why: "return manda el resultado de regreso a main." },
+        { t: "x * 2;", r: { sal: ["?????"], dice: "Sin return: basura" }, why: "La función calcula pero no regresa nada. Sin return, el valor que llega a main es basura." },
+        { t: "cout << x * 2;", r: { sal: ["8?????"] }, why: "Imprime dentro de la función, pero no regresa el valor: main recibe basura y la imprime después del 8." } ],
+      ap: "return regresa el resultado a quien llamó la función.", pista: "La función tiene que regresar algo." },
+    { t: "La copia", m: "sube(vida) debe dejar vida en 2.",
+      code: ["void sube(int ___ x) { x++; }", "int vida = 1;", "sube(vida);"], esc: { tipo: "caja", etq: "vida", tipoDato: "int" },
+      ops: [
+        { t: "&", ok: 1, r: { v: "sube(vida)", guarda: "2" }, why: "Con & la función recibe la variable original y la modifica." },
+        { t: "(nada)", r: { v: "sube(vida)", guarda: "1", dice: "Subió la copia" }, why: "Sin & la función recibe una copia: sube la copia y vida sigue en 1." },
+        { t: "*", r: { v: "sube(vida)", guarda: "?" }, why: "int * es un puntero: sube(vida) no compila así." } ],
+      ap: "Con & la función trabaja con la variable original (paso por referencia).", pista: "Que no sea una copia." },
+    { t: "El caso base", m: "fact(5) = 120. El puente mide fact(5).",
+      code: ["long long fact(int n) {", "    if (n == ___) return 1;", "    return n * fact(n - 1);", "}"], esc: { tipo: "puente", falta: "120 m", mide: 120 },
+      ops: [
+        { t: "0", ok: 1, r: { v: 120, txt: "120 m" }, why: "5 × 4 × 3 × 2 × 1 × 1 = 120: la recursión se detiene en 0." },
+        { t: "5", r: { v: 1, txt: "1 m" }, why: "Con el caso base en 5, fact(5) regresa 1 de inmediato." },
+        { t: "-1", r: { v: 0, txt: "0 m" }, why: "Con el caso base en -1, la cuenta pasa por 0 y todo se multiplica por 0." } ],
+      ap: "Toda recursión necesita un caso base correcto que detenga las llamadas.", pista: "0! = 1." } ] },
+  ] },
+
+// =====================================================================================  MUNDO 3 · C++ COMPETITIVO
+{ id: "cppc", nombre: "C++ competitivo", color: "#e11d48", lang: "cpp",
+  desc: "Niveles 8 a 13: la plantilla de concurso, STL, técnicas, matemáticas, grafos y programación dinámica.",
+  unidades: [
+  { t: "El método y la plantilla", d: "Límites, tipos, entrada rápida y complejidad.", niveles: [
+    { t: "Lee los límites", m: "a y b llegan hasta 1,500,000,000 cada uno. Imprime a + b.",
+      code: ["___ a, b;", "cin >> a >> b;", "cout << a + b;"], esc: { tipo: "contador", titulo: "a + b", nota: "entrada: 1500000000 1000000000" },
+      ops: [
+        { t: "long long", ok: 1, r: { txt: "2500000000" }, why: "La suma cabe en long long." },
+        { t: "int", r: { txt: "-1794967296", sube: 2147483647, dice: "¡Desbordamiento!" }, why: "La suma pasa de 2,147,483,647: en int se desborda. Lee los límites antes de elegir el tipo." },
+        { t: "double", r: { txt: "2.5e+09" }, why: "double imprime 2.5e+09 en notación científica, y el juez espera 2500000000." } ],
+      ap: "Mira los límites: si un valor o una suma pasa de 2 × 10^9, usa long long.", pista: "¿Cabe 2,500,000,000 en un int?" },
+    { t: "Entrada rápida", m: "Hay que leer 1,000,000 de números en menos de 1 segundo.",
+      code: ["ios_base::sync_with_stdio(___);", "cin.tie(nullptr);"], esc: { tipo: "reloj", limite: "1 segundo" },
+      ops: [
+        { t: "false", ok: 1, r: { f: 0.3, txt: "lectura rápida" }, why: "Con false, cin deja de sincronizarse con la entrada de C y lee mucho más rápido." },
+        { t: "true", r: { f: 1.6, txt: "lectura lenta" }, why: "Con true, cin sigue sincronizado y lee mucho más lento: con un millón de datos te pasas del tiempo." },
+        { t: "nullptr", r: { f: 0.05, txt: "", fallo: "Error de compilación" }, why: "sync_with_stdio recibe true o false; nullptr no compila ahí." } ],
+      ap: "Plantilla de concurso: ios_base::sync_with_stdio(false); cin.tie(nullptr);", pista: "Queremos desactivar la sincronización." },
+    { t: "endl es lento", m: "Hay que imprimir 1,000,000 de números, uno por renglón.",
+      code: ["for (int i = 0; i < n; i++)", "    cout << v[i] ___;"], esc: { tipo: "reloj", limite: "1 segundo" },
+      ops: [
+        { t: "<< \"\\n\"", ok: 1, r: { f: 0.35, txt: "\"\\n\" solo baja de renglón" }, why: "\"\\n\" baja de renglón sin vaciar el búfer: rápido." },
+        { t: "<< endl", r: { f: 1.5, txt: "endl vacía el búfer cada vez" }, why: "endl, además de bajar de renglón, vacía el búfer en cada línea: un millón de veces es muy lento." },
+        { t: "<< \" \" << endl", r: { f: 1.6, txt: "endl vacía el búfer cada vez" }, why: "Sigue usando endl en cada línea." } ],
+      ap: "En concursos usa \"\\n\" en lugar de endl.", pista: "Uno de los dos hace trabajo extra." },
+    { t: "Complejidad", m: "Hay que ordenar n = 100,000 números en 1 segundo.",
+      code: ["// n = 100000", "___"], esc: { tipo: "reloj", limite: "1 segundo (≈ 10^8 operaciones)" },
+      ops: [
+        { t: "sort(v.begin(), v.end());", ok: 1, r: { f: 0.02, txt: "n log n ≈ 1,700,000 pasos" }, why: "sort es O(n log n): sobra tiempo." },
+        { t: "dos for anidados (burbuja)", r: { f: 100, txt: "n² = 10,000,000,000 pasos" }, why: "Con n = 10^5, n² son 10^10 pasos: muchísimo más de lo que cabe en 1 segundo (unos 10^8)." },
+        { t: "tres for anidados", r: { f: 1e7, txt: "n³ = 10^15 pasos" }, why: "n³ con n = 10^5 son 10^15 pasos: imposible." } ],
+      ap: "Regla práctica: unas 10^8 operaciones por segundo. Calcula la complejidad antes de programar.", pista: "Calcula n² con n = 10^5." } ] },
+
+  { t: "STL", d: "sort, map, set, queue y lower_bound.", niveles: [
+    { t: "De mayor a menor", m: "Debe salir: 9 5 2 1",
+      code: ["vector<int> v = {5, 2, 9, 1};", "sort(v.begin(), v.end()___);", "for (int x : v) cout << x << \" \";"], esc: { tipo: "pantalla", esp: ["9 5 2 1"] },
+      ops: [
+        { t: ", greater<int>()", ok: 1, r: { sal: ["9 5 2 1"] }, why: "greater<int>() invierte el orden." },
+        { t: "(nada)", r: { sal: ["1 2 5 9"] }, why: "sort ordena de menor a mayor si no le dices otra cosa." },
+        { t: ", less<int>()", r: { sal: ["1 2 5 9"] }, why: "less es el orden normal, de menor a mayor." } ],
+      ap: "sort(v.begin(), v.end(), greater<int>()) ordena de mayor a menor.", pista: "Por defecto ordena de menor a mayor." },
+    { t: "Contar con map", m: "La palabra sol aparece 3 veces. Debe salir: 3",
+      code: ["map<string, int> f;", "for (string w : palabras) f[w]___;", "cout << f[\"sol\"];"], esc: { tipo: "pantalla", esp: ["3"] },
+      ops: [
+        { t: "++", ok: 1, r: { sal: ["3"] }, why: "f[w]++ suma 1 cada vez que aparece la palabra." },
+        { t: " = 1", r: { sal: ["1"] }, why: "f[w] = 1 solo marca que apareció, no cuenta cuántas veces." },
+        { t: "--", r: { sal: ["-3"] }, why: "-- resta: queda en -3." } ],
+      ap: "Con map cuentas frecuencias: f[w]++.", pista: "Hay que contar." },
+    { t: "Sin repetidos", m: "¿Cuántos valores distintos hay? Debe salir: 2",
+      code: ["___<int> s = {3, 3, 5};", "cout << s.size();"], esc: { tipo: "pantalla", esp: ["2"] },
+      ops: [
+        { t: "set", ok: 1, r: { sal: ["2"] }, why: "set no guarda repetidos: {3, 5}." },
+        { t: "multiset", r: { sal: ["3"] }, why: "multiset sí guarda repetidos." },
+        { t: "vector", r: { sal: ["3"] }, why: "Un vector guarda todo, con repetidos." } ],
+      ap: "set guarda valores sin repetir y ordenados.", pista: "Un contenedor que no acepta repetidos." },
+    { t: "La fila de las tortillas", m: "Llegaron A, B y C. Se atiende al primero que llegó: A",
+      code: ["___<char> fila;", "fila.push('A'); fila.push('B'); fila.push('C');", "cout << fila.front();"], esc: { tipo: "pantalla", esp: ["A"] },
+      ops: [
+        { t: "queue", ok: 1, r: { sal: ["A"] }, why: "queue: el primero en entrar es el primero en salir." },
+        { t: "stack", r: { err: "error: 'std::stack<char>' has no member named 'front'" }, why: "Una pila (stack) se usa con top() y saca al último en llegar." },
+        { t: "priority_queue", r: { err: "error: 'std::priority_queue<char>' has no member named 'front'" }, why: "priority_queue saca al mayor, no al primero que llegó, y usa top()." } ],
+      ap: "queue: primero en entrar, primero en salir. stack: el último en entrar sale primero.", pista: "Como una fila real." },
+    { t: "lower_bound", m: "Abre la puerta del primer 4.",
+      code: ["vector<int> v = {2, 4, 4, 8};", "int pos = ___(v.begin(), v.end(), 4) - v.begin();", "abre(puertas[pos]);"], esc: { tipo: "puertas", puertas: ["0", "1", "2", "3"] },
+      ops: [
+        { t: "lower_bound", ok: 1, r: { p: 1 }, why: "lower_bound da el primer elemento >= 4: posición 1." },
+        { t: "upper_bound", r: { p: 3 }, why: "upper_bound da el primer elemento MAYOR que 4: posición 3." },
+        { t: "binary_search", r: { p: null, dice: "no compila" }, why: "binary_search solo dice si existe (true o false), no da una posición." } ],
+      ap: "lower_bound: primer elemento >= x. upper_bound: primer elemento > x. El vector debe estar ordenado.", pista: "El primero que sea mayor o igual." } ] },
+
+  { t: "Técnicas", d: "Búsqueda binaria, sumas prefijas, greedy y ventana deslizante.", niveles: [
+    { t: "Búsqueda binaria", m: "Adivina un número entre 1 y 10^9 partiendo el rango.",
+      code: ["while (lo <= hi) {", "    long long mid = (lo + hi) ___ 2;", "    // ...", "}"], esc: { tipo: "reloj", limite: "1 segundo" },
+      ops: [
+        { t: "/", ok: 1, r: { f: 0.01, txt: "unas 30 preguntas" }, why: "Partir a la mitad cada vez: 10^9 se resuelve en unas 30 preguntas." },
+        { t: "%", r: { f: 3, txt: "mid casi no cambia" }, why: "(lo + hi) % 2 da 0 o 1: el rango nunca se reduce bien y el ciclo no termina." },
+        { t: "*", r: { f: 0.2, txt: "mid se sale del rango", fallo: "Respuesta incorrecta" }, why: "(lo + hi) * 2 queda fuera del rango: ya no buscas a la mitad." } ],
+      ap: "La búsqueda binaria parte el rango a la mitad cada vez: unas 30 preguntas para 10^9.", pista: "La mitad." },
+    { t: "Sumas prefijas", m: "El puente mide v[1] + v[2] = 2 + 5.",
+      code: ["// v = {3, 2, 5, 2}", "vector<int> p = {0, 3, 5, 10, 12};", "int suma = p[3] - p[___];"], esc: { tipo: "puente", falta: "7 m", mide: 7 },
+      ops: [
+        { t: "1", ok: 1, r: { v: 7, txt: "7 m" }, why: "p[3] - p[1] = 10 - 3 = 7: justo v[1] + v[2]." },
+        { t: "2", r: { v: 5, txt: "5 m" }, why: "p[3] - p[2] es solo v[2]." },
+        { t: "0", r: { v: 10, txt: "10 m" }, why: "p[3] - p[0] suma desde el inicio: 3 + 2 + 5." } ],
+      ap: "Con sumas prefijas, la suma de v[l..r] es p[r + 1] - p[l], sin volver a recorrer.", pista: "Resta lo que está antes de v[1]." },
+    { t: "Greedy: el cambio", m: "Paga 18 con la menor cantidad de monedas de {5, 1, 10}.",
+      code: ["vector<int> m = {5, 1, 10};", "sort(m.begin(), m.end()___);", "// toma siempre la moneda más grande que quepa"], esc: { tipo: "pantalla", esp: ["Monedas: 5"] },
+      ops: [
+        { t: ", greater<int>()", ok: 1, r: { sal: ["Monedas: 5"] }, why: "De mayor a menor: 10 + 5 + 1 + 1 + 1 = 5 monedas." },
+        { t: "(nada)", r: { sal: ["Monedas: 18"] }, why: "De menor a mayor empiezas con monedas de 1 y usas 18." },
+        { t: ", less<int>()", r: { sal: ["Monedas: 18"] }, why: "less es de menor a mayor: 18 monedas de 1." } ],
+      ap: "Greedy: en cada paso toma la mejor opción disponible (la moneda más grande que quepa).", pista: "Primero las más grandes." },
+    { t: "Ventana deslizante", m: "Suma de cada ventana de k = 10^4 en un vector de n = 10^5.",
+      code: ["for (int i = k; i < n; i++) {", "    ___", "}"], esc: { tipo: "reloj", limite: "1 segundo" },
+      ops: [
+        { t: "suma += v[i] - v[i - k];", ok: 1, r: { f: 0.01, txt: "n pasos" }, why: "Sumas el que entra y restas el que sale: un paso por ventana." },
+        { t: "for (int j = i - k + 1; j <= i; j++) suma += v[j];", r: { f: 10, txt: "n · k = 10^9 pasos" }, why: "Recalcular cada ventana completa son n · k = 10^9 pasos: demasiado." },
+        { t: "suma = v[i];", r: { f: 0.01, txt: "", fallo: "Respuesta incorrecta" }, why: "Así solo guardas un elemento, no la suma de la ventana." } ],
+      ap: "Ventana deslizante: al mover la ventana, suma el que entra y resta el que sale.", pista: "No vuelvas a sumar todo." } ] },
+
+  { t: "Matemáticas", d: "Euclides, módulo 10^9+7, criba y bits.", niveles: [
+    { t: "Euclides", m: "Abre la puerta del máximo común divisor de 12 y 18.",
+      code: ["int mcd(int a, int b) {", "    if (b == 0) return a;", "    return mcd(b, a ___ b);", "}", "abre(mcd(12, 18));"], esc: { tipo: "puertas", puertas: ["2", "3", "6", "9"] },
+      ops: [
+        { t: "%", ok: 1, r: { p: 2 }, why: "mcd(12, 18) → mcd(18, 12) → mcd(12, 6) → mcd(6, 0) = 6." },
+        { t: "/", r: { p: null, dice: "regresa 18" }, why: "12 / 18 = 0 en enteros: mcd(18, 0) regresa 18, que no es el máximo común divisor." },
+        { t: "+", r: { p: null, dice: "nunca termina" }, why: "Con + los números crecen sin parar: b nunca llega a 0 y la recursión no termina." } ],
+      ap: "Algoritmo de Euclides: mcd(a, b) = mcd(b, a % b) hasta que b sea 0.", pista: "El residuo." },
+    { t: "Módulo 10^9 + 7", m: "Calcula 2^100 módulo 10^9 + 7 sin desbordarte.",
+      code: ["const long long MOD = 1000000007;", "long long r = 1;", "for (int i = 0; i < 100; i++)", "    r = (r * 2) ___ MOD;"], esc: { tipo: "contador", titulo: "2^100 mod (10^9 + 7)", nota: "debe quedar entre 0 y 1,000,000,006" },
+      ops: [
+        { t: "%", ok: 1, r: { txt: "976371285" }, why: "Aplicando % en cada paso el número nunca pasa de 10^9 + 7." },
+        { t: "+", r: { txt: "desbordado", sube: 9223372036854775807, dice: "¡Desbordamiento!" }, why: "Sumar MOD no lo reduce: el número se duplica 100 veces y pasa el límite de long long." },
+        { t: "/", r: { txt: "0" }, why: "r * 2 / MOD da 0 desde la primera vuelta." } ],
+      ap: "Cuando piden la respuesta módulo 10^9 + 7, aplica % en cada paso.", pista: "Reduce en cada vuelta." },
+    { t: "Criba de Eratóstenes", m: "Pisa solo los primos del 2 al 10.",
+      code: ["for (int i = 2; i * i <= 10; i++)", "    if (primo[i])", "        for (int j = i * i; j <= 10; j ___ i)", "            primo[j] = false;"],
+      esc: { tipo: "camino", n: 9, etq: [2, 3, 4, 5, 6, 7, 8, 9, 10], marcas: { 0: "gema", 1: "gema", 2: "trampa", 3: "gema", 4: "trampa", 5: "gema", 6: "trampa", 7: "trampa", 8: "trampa" } },
+      ops: [
+        { t: "+=", ok: 1, r: { pasos: [0, 1, 3, 5] }, why: "j += i tacha los múltiplos: quedan 2, 3, 5 y 7." },
+        { t: "++", r: { pasos: [0, 1], dice: "faltan el 5 y el 7" }, why: "j++ tacha todo desde 4: el 5 y el 7 también quedaron tachados." },
+        { t: "*=", r: { pasos: [0, 1, 3, 4] }, why: "j *= i solo tacha 4, 8 y 9: el 6 y el 10 quedan como primos y pisaste el 6." } ],
+      ap: "Criba: por cada primo i, tacha sus múltiplos i·i, i·i + i, i·i + 2i...", pista: "Múltiplos de i: de i en i." },
+    { t: "Bits", m: "n = 6. Entra por la puerta correcta.",
+      code: ["int n = 6;", "if (n ___ 1) cout << \"IMPAR\";", "else cout << \"PAR\";"], esc: { tipo: "puertas", puertas: ["PAR", "IMPAR"] },
+      ops: [
+        { t: "&", ok: 1, r: { p: 0 }, why: "6 & 1 = 0: el último bit es 0, es par." },
+        { t: "|", r: { p: 1 }, why: "6 | 1 = 7, que cuenta como verdadero: dice IMPAR." },
+        { t: "^", r: { p: 1 }, why: "6 ^ 1 = 7, verdadero: dice IMPAR." } ],
+      ap: "n & 1 mira el último bit: 1 si es impar, 0 si es par.", pista: "AND con 1." } ] },
+
+  { t: "Grafos", d: "Cuadrículas, BFS, DFS, Dijkstra y Union-Find.", niveles: [
+    { t: "No te salgas", m: "El robot avanza a la derecha mientras la casilla esté dentro.",
+      code: ["int nx = x + dx[k], ny = y + dy[k];", "if (nx >= 0 && nx < n && ny >= 0 && ny ___ m)", "    avanza(nx, ny);"], esc: { tipo: "rejilla", f: 3, c: 3, ini: [1, 0], meta: [1, 2] },
+      ops: [
+        { t: "<", ok: 1, r: { ruta: [[1, 1], [1, 2]] }, why: "ny < m: se detiene en la última columna." },
+        { t: "<=", r: { ruta: [[1, 1], [1, 2], [1, 3]] }, why: "Con <= acepta ny = m, que ya está fuera de la cuadrícula." },
+        { t: ">", r: { ruta: [] }, why: "ny > m nunca se cumple dentro de la cuadrícula: el robot no se mueve." } ],
+      ap: "Antes de visitar un vecino revisa que esté dentro: 0 <= nx < n y 0 <= ny < m.", pista: "Columnas de 0 a m - 1." },
+    { t: "El camino más corto", m: "Llega a la meta por el camino más corto.",
+      code: ["___<pair<int, int>> q;", "q.push({3, 0});", "// BFS"], esc: { tipo: "rejilla", f: 4, c: 4, ini: [3, 0], meta: [0, 3], muros: [[1, 1], [2, 1], [1, 2]], trampas: [[2, 2]] },
+      ops: [
+        { t: "queue", ok: 1, r: { ruta: [[2, 0], [1, 0], [0, 0], [0, 1], [0, 2], [0, 3]] }, why: "BFS con queue explora por capas: el primer camino que llega es el más corto." },
+        { t: "stack", r: { ruta: [[3, 1], [3, 2], [2, 2]] }, why: "Con stack haces DFS: sigue un camino hasta el fondo y no garantiza el más corto." },
+        { t: "vector", r: { ruta: [] }, why: "vector no tiene push ni sacar por el frente como una cola: no compila así." } ],
+      ap: "BFS con queue encuentra el camino más corto en una cuadrícula; DFS no lo garantiza.", pista: "BFS usa una cola." },
+    { t: "Visitados", m: "El grafo tiene un ciclo. Recórrelo sin quedarte atrapado.",
+      code: ["void dfs(int u) {", "    for (int v : adj[u])", "        if (!vis[v]) { vis[v] = ___; dfs(v); }", "}"], esc: { tipo: "reloj", limite: "1 segundo" },
+      ops: [
+        { t: "true", ok: 1, r: { f: 0.01, txt: "cada nodo se visita una vez" }, why: "Marcar el nodo evita volver a él." },
+        { t: "false", r: { f: 3, txt: "vuelve a los mismos nodos", fallo: "No termina (se desborda la pila)" }, why: "Si nunca marcas el nodo como visitado, en un ciclo vuelves a él una y otra vez." },
+        { t: "0", r: { f: 3, txt: "vuelve a los mismos nodos", fallo: "No termina (se desborda la pila)" }, why: "En C++ 0 es lo mismo que false: nunca queda marcado." } ],
+      ap: "En DFS y BFS marca cada nodo como visitado para no repetirlo.", pista: "Hay que marcarlo." },
+    { t: "Dijkstra", m: "Dijkstra debe sacar siempre la distancia más chica.",
+      code: ["priority_queue<pair<int, int>,", "    vector<pair<int, int>>, ___> pq;"], esc: { tipo: "reloj", limite: "1 segundo" },
+      ops: [
+        { t: "greater<pair<int, int>>", ok: 1, r: { f: 0.1, txt: "saca primero la distancia menor" }, why: "Con greater la cola de prioridad saca primero la menor distancia." },
+        { t: "less<pair<int, int>>", r: { f: 2, txt: "saca primero la distancia mayor" }, why: "Con less saca primero las distancias grandes: hace muchísimo trabajo de más y en grafos grandes se pasa del tiempo." },
+        { t: "vector<int>", r: { f: 0.05, txt: "", fallo: "Error de compilación" }, why: "El tercer parámetro debe ser un comparador, no un contenedor." } ],
+      ap: "priority_queue normal saca el mayor; para Dijkstra usa greater<> para sacar el menor.", pista: "Queremos el menor primero." },
+    { t: "Union-Find", m: "Se unieron 1-2, 2-3 y 3-4. ¿Están 1 y 4 en el mismo grupo?",
+      code: ["int encontrar(int x) {", "    if (p[x] == x) return x;", "    return p[x] = ___;", "}"], esc: { tipo: "pantalla", esp: ["SI"] },
+      ops: [
+        { t: "encontrar(p[x])", ok: 1, r: { sal: ["SI"] }, why: "Sube hasta la raíz del grupo y de paso comprime el camino." },
+        { t: "p[x]", r: { sal: ["NO"] }, why: "p[x] es solo el padre, no la raíz: 1 y 4 parecen de grupos distintos." },
+        { t: "encontrar(x)", r: { err: "Error: la recursión no termina (stack overflow)" }, why: "encontrar(x) se llama a sí misma con el mismo x para siempre." } ],
+      ap: "Union-Find: encontrar sube hasta la raíz; p[x] = encontrar(p[x]) comprime el camino.", pista: "Hay que llegar a la raíz." } ] },
+
+  { t: "Programación dinámica", d: "Escaleras, memorización y cambio de monedas.", niveles: [
+    { t: "Las escaleras", m: "¿De cuántas formas subes 5 escalones de 1 en 1 o de 2 en 2? El puente mide eso.",
+      code: ["vector<long long> dp(6);", "dp[1] = 1; dp[2] = 2;", "for (int i = 3; i <= 5; i++)", "    dp[i] = ___;"], esc: { tipo: "puente", falta: "8 m", mide: 8 },
+      ops: [
+        { t: "dp[i - 1] + dp[i - 2]", ok: 1, r: { v: 8, txt: "8 m" }, why: "Al escalón i llegas desde i - 1 o desde i - 2: 3, 5, 8." },
+        { t: "dp[i - 1] * 2", r: { v: 16, txt: "16 m" }, why: "Duplicar cuenta formas de más: 4, 8, 16." },
+        { t: "dp[i - 1] + 1", r: { v: 5, txt: "5 m" }, why: "Sumar 1 solo agrega una forma por escalón: 3, 4, 5." } ],
+      ap: "Para llegar al escalón i vienes del i - 1 o del i - 2: dp[i] = dp[i - 1] + dp[i - 2].", pista: "¿Desde dónde puedes llegar al escalón i?" },
+    { t: "Memorización", m: "Calcula fib(80) a tiempo.",
+      code: ["long long fib(int n) {", "    if (n <= 1) return n;", "    if (memo[n] != -1) return ___;", "    return memo[n] = fib(n - 1) + fib(n - 2);", "}"], esc: { tipo: "reloj", limite: "1 segundo" },
+      ops: [
+        { t: "memo[n]", ok: 1, r: { f: 0.01, txt: "80 cálculos" }, why: "Si ya lo calculaste, regresas el valor guardado." },
+        { t: "fib(n)", r: { f: 3, txt: "fib(n) se llama a sí misma", fallo: "No termina (se desborda la pila)" }, why: "fib(n) vuelve a llamar a fib(n) con el mismo n: nunca termina." },
+        { t: "-1", r: { f: 0.01, txt: "", fallo: "Respuesta incorrecta" }, why: "Regresas -1 en lugar del valor guardado: la suma sale mal." } ],
+      ap: "Memorización: guarda cada resultado y regrésalo si ya lo calculaste.", pista: "El valor guardado." },
+    { t: "Cambio de monedas", m: "Monedas {1, 3, 4}. Paga 6 con la menor cantidad.",
+      code: ["// dp[0] = 0, el resto empieza en infinito", "for (int s = 1; s <= 6; s++)", "    for (int c : monedas) if (s >= c)", "        dp[s] = min(dp[s], dp[s - c] ___ 1);"], esc: { tipo: "pantalla", esp: ["Monedas: 2"] },
+      ops: [
+        { t: "+", ok: 1, r: { sal: ["Monedas: 2"] }, why: "3 + 3: dos monedas. Greedy habría usado 4 + 1 + 1 = 3." },
+        { t: "*", r: { sal: ["Monedas: 0"] }, why: "dp[0] = 0 y 0 × 1 = 0: todo sale 0." },
+        { t: "-", r: { sal: ["Monedas: -6"] }, why: "Restar hace que cada moneda cuente como -1." } ],
+      ap: "dp[s] = mínimo de dp[s - c] + 1. Aquí greedy falla y la DP no.", pista: "Usar una moneda suma 1." } ] },
+
+  { t: "Retos para competidores", d: "Estructuras avanzadas y el problema completo.", niveles: [
+    { t: "Fenwick tree", m: "Actualiza el árbol en log n pasos.",
+      code: ["void sumar(int i, int x) {", "    for (; i <= n; i += i & ___)", "        bit[i] += x;", "}"], esc: { tipo: "reloj", limite: "1 segundo" },
+      ops: [
+        { t: "-i", ok: 1, r: { f: 0.01, txt: "log n pasos por actualización" }, why: "i & -i es el bit más bajo de i: subes por el árbol en log n pasos." },
+        { t: "i", r: { f: 0.01, txt: "", fallo: "Respuesta incorrecta" }, why: "i & i es i: brincas al doble y te saltas nodos del árbol." },
+        { t: "~i", r: { f: 3, txt: "i & ~i = 0", fallo: "Tiempo límite excedido" }, why: "i & ~i es 0: i nunca avanza y el ciclo no termina." } ],
+      ap: "Fenwick tree: i & -i es el bit más bajo de i.", pista: "El bit más bajo." },
+    { t: "Jefe final: suma de 1 a n", m: "n = 1,000,000,000. Imprime 1 + 2 + ... + n.",
+      code: ["#include <bits/stdc++.h>", "using namespace std;", "int main() {", "    ios_base::sync_with_stdio(false);", "    cin.tie(nullptr);", "    ___ n; cin >> n;", "    cout << n * (n + 1) / 2 << \"\\n\";", "}"],
+      esc: { tipo: "pantalla", entrada: "1000000000", esp: ["500000000500000000"] },
+      ops: [
+        { t: "long long", ok: 1, r: { sal: ["500000000500000000"] }, why: "n(n + 1)/2 llega a 5 × 10^17: cabe en long long." },
+        { t: "int", r: { sal: ["-243309312"] }, why: "n * (n + 1) en int se desborda: sale un número negativo sin sentido." },
+        { t: "double", r: { sal: ["5e+17"] }, why: "double imprime 5e+17 en notación científica y pierde dígitos." } ],
+      ap: "Fórmula de Gauss: 1 + ... + n = n(n + 1)/2, con long long porque el resultado llega a 5 × 10^17.", pista: "¿Cuánto mide el resultado?" } ] },
+  ] },
+];
+
+// Un jefe final por unidad: 3 rondas. Cada acierto le quita vida al jefe; cada error te quita una de tus 3 vidas.
+window.JEFES = {
+pseint: [
+  { nombre: "El Virus Sin Tipo", rondas: [
+    { m: "¿Qué tipo va para un precio de 12.50?", code: ["Definir precio Como ___"], ops: [
+      { t: "Real", ok: 1, why: "Real guarda números con decimales como 12.50." },
+      { t: "Entero", why: "Entero no guarda decimales: 12.50 no cabe." },
+      { t: "Caracter", why: "Caracter es texto; con un precio vas a hacer cuentas, así que es número." } ] },
+    { m: "Guarda el grupo 1A.", code: ["Definir grupo Como Caracter", "grupo <- ___"], ops: [
+      { t: "\"1A\"", ok: 1, why: "Es texto, así que va entre comillas." },
+      { t: "1A", why: "Sin comillas no es texto, y un nombre no puede empezar con número." },
+      { t: "1 A", why: "Sin comillas y con espacio: PSeInt no lo entiende como texto." } ] },
+    { m: "x empieza en 4. Debe salir GANASTE.", code: ["x <- 4", "x <- x * 2", "x <- x + 1", "Si x = ___ Entonces", "    Escribir \"GANASTE\"", "FinSi"], ops: [
+      { t: "9", ok: 1, why: "4 × 2 = 8 y luego + 1 = 9." },
+      { t: "5", why: "Te saltaste la segunda línea: primero se duplica (8) y luego se suma 1." },
+      { t: "8", why: "Después de duplicar todavía se le suma 1: queda en 9." } ] } ] },
+  { nombre: "La Impresora Loca", rondas: [
+    { m: "Debe salir exactamente: Total: 50", code: ["total <- 50", "Escribir ___"], ops: [
+      { t: "\"Total: \", total", ok: 1, why: "El espacio va dentro de las comillas." },
+      { t: "\"Total:\", total", why: "Saldría Total:50, sin espacio." },
+      { t: "\"Total: total\"", why: "Todo entre comillas sale tal cual: Total: total." } ] },
+    { m: "Lee dos números y escribe su suma.", code: ["Definir a, b Como Entero", "Leer ___", "Escribir a + b"], ops: [
+      { t: "a, b", ok: 1, why: "Leer puede guardar en varias variables separadas por coma." },
+      { t: "a + b", why: "Leer guarda en variables, no en una cuenta." },
+      { t: "\"a\", \"b\"", why: "Entre comillas son textos, no variables donde guardar." } ] },
+    { m: "El problema pide: lee un número y escribe su triple.", code: ["Leer n", "Escribir ___"], ops: [
+      { t: "n * 3", ok: 1, why: "Solo lo que pide la salida." },
+      { t: "\"El triple es: \", n * 3", why: "El juez compara letra por letra: el mensaje extra lo hace incorrecto." },
+      { t: "\"n * 3\"", why: "Entre comillas no se calcula: sale el texto n * 3." } ] } ] },
+  { nombre: "El Destructor de Paréntesis", rondas: [
+    { m: "Perímetro de un rectángulo de base 5 y altura 3 (debe dar 16).", code: ["base <- 5", "altura <- 3", "p <- ___"], ops: [
+      { t: "2 * (base + altura)", ok: 1, why: "2 × (5 + 3) = 16." },
+      { t: "2 * base + altura", why: "Da 13: el 2 solo multiplica a la base." },
+      { t: "base + altura", why: "Da 8: falta multiplicar por 2." } ] },
+    { m: "Debe salir 8 (2 al cubo).", code: ["Escribir 2 ___ 3"], ops: [
+      { t: "^", ok: 1, why: "2 ^ 3 = 2 × 2 × 2 = 8." },
+      { t: "*", why: "2 * 3 = 6: eso es multiplicar, no elevar." },
+      { t: "+", why: "2 + 3 = 5." } ] },
+    { m: "Promedio de cuatro calificaciones a, b, c y d.", code: ["prom <- ___"], ops: [
+      { t: "(a + b + c + d) / 4", ok: 1, why: "Primero se suma todo y luego se divide entre 4." },
+      { t: "a + b + c + d / 4", why: "Sin paréntesis solo d se divide." },
+      { t: "(a + b + c + d) / 2", why: "Son cuatro datos: se divide entre 4." } ] } ] },
+  { nombre: "El Residuo Maldito", rondas: [
+    { m: "Debe salir BIEN.", code: ["Si 23 MOD 5 = ___ Entonces", "    Escribir \"BIEN\"", "FinSi"], ops: [
+      { t: "3", ok: 1, why: "El 5 cabe 4 veces en 23 (20) y sobran 3." },
+      { t: "4", why: "4 es cuántas veces cabe el 5; lo que sobra es 3." },
+      { t: "4.6", why: "MOD da lo que sobra, no la división con decimales." } ] },
+    { m: "Debe avisar cuando n es múltiplo de 7.", code: ["Si n MOD 7 ___ 0 Entonces", "    Escribir \"MULTIPLO DE 7\"", "FinSi"], ops: [
+      { t: "=", ok: 1, why: "Múltiplo de 7: al dividir entre 7 no sobra nada." },
+      { t: "<>", why: "Al revés: avisaría justo cuando NO es múltiplo." },
+      { t: ">", why: "Que sobre algo significa que NO es múltiplo." } ] },
+    { m: "150 segundos: ¿cuántos minutos completos? (debe dar 2)", code: ["minutos <- ___(150 / 60)"], ops: [
+      { t: "trunc", ok: 1, why: "150 / 60 = 2.5 y trunc corta los decimales: 2." },
+      { t: "redon", why: "redon(2.5) da 3: redondea y te da un minuto que no está completo." },
+      { t: "raiz", why: "raiz saca la raíz cuadrada, no quita decimales." } ] } ] },
+  { nombre: "El Guardián de la Frontera", rondas: [
+    { m: "Debe escribir el mayor de a y b.", code: ["Si a ___ b Entonces", "    Escribir a", "SiNo", "    Escribir b", "FinSi"], ops: [
+      { t: ">", ok: 1, why: "Si a es mayor escribe a; si no, escribe b." },
+      { t: "<", why: "Así escribirías el menor." },
+      { t: "=", why: "Solo entraría si son iguales; casi siempre escribiría b." } ] },
+    { m: "Hay regalo si la compra es de $1000 o más. La compra es de $1000.", code: ["Si total ___ 1000 Entonces", "    Escribir \"REGALO\"", "FinSi"], ops: [
+      { t: ">=", ok: 1, why: "\"1000 o más\" incluye el 1000." },
+      { t: ">", why: "Con 1000 exactos no habría regalo." },
+      { t: "<=", why: "Al revés: daría regalo a las compras chicas." } ] },
+    { m: "Completa la estructura.", code: ["Si temp < 0 Entonces", "    Escribir \"CONGELADO\"", "___", "    Escribir \"LIQUIDO\"", "FinSi"], ops: [
+      { t: "SiNo", ok: 1, why: "SiNo marca lo que pasa cuando la condición es falsa." },
+      { t: "FinSi", why: "Cerrarías el Si antes de tiempo y sobraría el último FinSi." },
+      { t: "Entonces", why: "Entonces va después de la condición, no en medio." } ] } ] },
+  { nombre: "La Hidra de las Condiciones", rondas: [
+    { m: "Debe aceptar solo números del 1 al 10.", code: ["Si n >= 1 ___ n <= 10 Entonces", "    Escribir \"DENTRO\"", "FinSi"], ops: [
+      { t: "Y", ok: 1, why: "Tiene que ser mayor o igual a 1 Y menor o igual a 10." },
+      { t: "O", why: "Con O cualquier número cumple alguna de las dos: aceptaría todo." },
+      { t: "NO", why: "NO no une condiciones: es un error." } ] },
+    { m: "Debe detectar si la letra es a o e.", code: ["Si letra = \"a\" ___ letra = \"e\" Entonces", "    Escribir \"VOCAL\"", "FinSi"], ops: [
+      { t: "O", ok: 1, why: "Basta con que sea una de las dos." },
+      { t: "Y", why: "Una letra no puede ser a y e al mismo tiempo." },
+      { t: ",", why: "La coma no une condiciones." } ] },
+    { m: "Si el día no es 1 ni 2, debe salir Otro dia.", code: ["Segun dia Hacer", "    1: Escribir \"Lunes\"", "    2: Escribir \"Martes\"", "    ___: Escribir \"Otro dia\"", "FinSegun"], ops: [
+      { t: "De Otro Modo", ok: 1, why: "De Otro Modo atrapa todos los valores que no tienen caso." },
+      { t: "SiNo", why: "SiNo es para Si; en Segun se usa De Otro Modo." },
+      { t: "3", why: "Solo atraparía el 3, no los demás días." } ] } ] },
+  { nombre: "El Bucle Infinito", rondas: [
+    { m: "Debe escribir del 1 al 10.", code: ["Para i <- 1 Hasta ___ Hacer", "    Escribir i", "FinPara"], ops: [
+      { t: "10", ok: 1, why: "Hasta incluye el último valor: del 1 al 10." },
+      { t: "9", why: "Se detendría en 9." },
+      { t: "11", why: "Escribiría también el 11." } ] },
+    { m: "Cuenta regresiva de 5 a 1.", code: ["n <- 5", "Mientras n > 0 Hacer", "    Escribir n", "    n <- ___", "FinMientras"], ops: [
+      { t: "n - 1", ok: 1, why: "n baja hasta 0 y el ciclo termina." },
+      { t: "n + 1", why: "n crece y n > 0 siempre es verdadero: ciclo infinito." },
+      { t: "n", why: "n nunca cambia: ciclo infinito." } ] },
+    { m: "Suma los 5 números que escribe el usuario.", code: ["suma <- 0", "Para i <- 1 Hasta 5 Hacer", "    Leer x", "    suma <- ___", "FinPara"], ops: [
+      { t: "suma + x", ok: 1, why: "Cada número leído se agrega a la suma." },
+      { t: "x", why: "Solo guarda el último número leído." },
+      { t: "suma + i", why: "Sumas 1 + 2 + 3 + 4 + 5, no los números que escribió el usuario." } ] } ] },
+  { nombre: "El Glitch de las Letras", rondas: [
+    { m: "Debe salir BIEN.", code: ["palabra <- \"Champagnat\"", "Si Longitud(palabra) = ___ Entonces", "    Escribir \"BIEN\"", "FinSi"], ops: [
+      { t: "10", ok: 1, why: "C-h-a-m-p-a-g-n-a-t: 10 letras." },
+      { t: "9", why: "Cuenta otra vez: son 10." },
+      { t: "11", why: "Son 10 letras." } ] },
+    { m: "Debe salir ANA.", code: ["n <- \"ana\"", "Escribir ___"], ops: [
+      { t: "Mayusculas(n)", ok: 1, why: "Convierte el contenido de n: ANA." },
+      { t: "Mayusculas(\"n\")", why: "Convierte la letra n: saldría N." },
+      { t: "n", why: "Saldría ana, en minúsculas." } ] },
+    { m: "Debe salir: Hola Mundo", code: ["a <- \"Hola\"", "b <- \"Mundo\"", "Escribir a, \" \", ___"], ops: [
+      { t: "b", ok: 1, why: "La variable b guarda Mundo." },
+      { t: "\"b\"", why: "Saldría Hola b." },
+      { t: "Mundo", why: "Sin comillas, Mundo sería una variable que no existe." } ] } ] },
+],
+cppb: [
+  { nombre: "El Compilador Furioso", rondas: [
+    { m: "Trae cout y cin.", code: ["#include ___", "using namespace std;"], ops: [
+      { t: "<iostream>", ok: 1, why: "iostream trae la entrada y salida." },
+      { t: "<iostream.h>", why: "iostream.h es de C++ antiguo y no existe en los compiladores actuales." },
+      { t: "\"cout\"", why: "No existe un archivo llamado cout." } ] },
+    { m: "¿Dónde empieza el programa?", code: ["int ___() {", "    cout << \"Hola\";", "    return 0;", "}"], ops: [
+      { t: "main", ok: 1, why: "Todo programa empieza en main." },
+      { t: "Main", why: "C++ distingue mayúsculas: Main no es main y el programa no tiene por dónde empezar." },
+      { t: "inicio", why: "El programa siempre empieza en main." } ] },
+    { m: "Lee dos números.", code: ["int a, b;", "cin >> a ___ b;"], ops: [
+      { t: ">>", ok: 1, why: "Cada variable lleva sus flechas: cin >> a >> b." },
+      { t: ",", why: "cin >> a, b compila, pero solo lee a." },
+      { t: "<<", why: "cin usa >>, no <<." } ] } ] },
+  { nombre: "El Desbordador", rondas: [
+    { m: "r debe valer 2.5.", code: ["double r = ___;"], ops: [
+      { t: "10.0 / 4", ok: 1, why: "Con un double en la división se conservan los decimales." },
+      { t: "10 / 4", why: "Se calcula como int / int = 2, y luego se guarda 2.0." },
+      { t: "10 % 4", why: "Eso es el residuo: 2." } ] },
+    { m: "x vale 5 y debe terminar en 15.", code: ["int x = 5;", "x ___ 3;"], ops: [
+      { t: "*=", ok: 1, why: "x *= 3 es x = x * 3: 15." },
+      { t: "+=", why: "x += 3 da 8." },
+      { t: "-=", why: "x -= 3 da 2." } ] },
+    { m: "Debe decir MENOR solo si edad NO es mayor o igual a 18.", code: ["if (___(edad >= 18))", "    cout << \"MENOR\";"], ops: [
+      { t: "!", ok: 1, why: "! invierte la condición." },
+      { t: "-", why: "-(verdadero) es -1, que también cuenta como verdadero: diría MENOR a los adultos." },
+      { t: "?", why: "? solo no es un operador válido aquí: no compila." } ] } ] },
+  { nombre: "La Serpiente del Ciclo", rondas: [
+    { m: "Debe imprimir del 10 al 1.", code: ["for (int i = 10; i >= 1; ___)", "    cout << i << \" \";"], ops: [
+      { t: "i--", ok: 1, why: "i baja de 1 en 1 hasta 1." },
+      { t: "i++", why: "i crece desde 10 y i >= 1 siempre se cumple: ciclo sin fin." },
+      { t: "i -= 2", why: "Imprime 10 8 6 4 2: se salta números." } ] },
+    { m: "Con op = 1 debe salir solo Sumar.", code: ["switch (op) {", "    case 1: cout << \"Sumar\"; ___", "    case 2: cout << \"Restar\"; break;", "}"], ops: [
+      { t: "break;", ok: 1, why: "break sale del switch." },
+      { t: "(nada)", why: "Sin break sigue al siguiente case: sale SumarRestar." },
+      { t: "continue;", why: "continue es para ciclos; en un switch sin ciclo no compila." } ] },
+    { m: "Encuentra el mayor del vector.", code: ["int mayor = v[0];", "for (int x : v)", "    if (x ___ mayor) mayor = x;"], ops: [
+      { t: ">", ok: 1, why: "Si x es mayor que el mayor actual, lo reemplaza." },
+      { t: "<", why: "Así encuentras el menor." },
+      { t: "==", why: "Nunca cambia a un valor distinto." } ] } ] },
+  { nombre: "El Índice Fantasma", rondas: [
+    { m: "Imprime el último elemento.", code: ["vector<int> v(n);", "cout << v[___];"], ops: [
+      { t: "n - 1", ok: 1, why: "Los índices van de 0 a n - 1." },
+      { t: "n", why: "v[n] está fuera del vector." },
+      { t: "v.size()", why: "v.size() es n: también está fuera." } ] },
+    { m: "Crea cinco ceros.", code: ["vector<int> v(5, ___);"], ops: [
+      { t: "0", ok: 1, why: "v(5, 0): cinco elementos con valor 0." },
+      { t: "5", why: "v(5, 5) son cinco cincos." },
+      { t: "\"0\"", why: "Un texto no es un int: no compila." } ] },
+    { m: "Invierte el vector.", code: ["reverse(v.begin(), ___);"], ops: [
+      { t: "v.end()", ok: 1, why: "reverse recibe el inicio y el final del rango." },
+      { t: "v.size()", why: "reverse necesita iteradores, no un número: no compila." },
+      { t: "v.back()", why: "back() es un elemento, no el final del rango." } ] } ] },
+  { nombre: "La Matriz Corrupta", rondas: [
+    { m: "Imprime la fila 0 completa.", code: ["for (int j = 0; j < m; j++)", "    cout << mat[0][___] << \" \";"], ops: [
+      { t: "j", ok: 1, why: "La columna cambia con j." },
+      { t: "i", why: "Aquí no existe i: no compila." },
+      { t: "0", why: "Imprime mat[0][0] m veces." } ] },
+    { m: "¿Cuántas filas tiene la matriz?", code: ["int filas = mat.___;"], ops: [
+      { t: "size()", ok: 1, why: "mat.size() es el número de filas." },
+      { t: "size() - 1", why: "Ese es el índice de la última fila, no cuántas hay." },
+      { t: "[0].size()", why: "mat[0].size() es el número de columnas." } ] },
+    { m: "Completa las 4 direcciones: arriba, abajo, izquierda, derecha.", code: ["vector<int> dx = {-1, 1, 0, 0};", "vector<int> dy = {0, 0, -1, ___};"], ops: [
+      { t: "1", ok: 1, why: "Derecha: misma fila, columna + 1." },
+      { t: "-1", why: "Tendrías izquierda dos veces y nunca irías a la derecha." },
+      { t: "0", why: "Con dx = 0 y dy = 0 te quedas en la misma casilla." } ] } ] },
+  { nombre: "El Hacker de Strings", rondas: [
+    { m: "Detecta un palíndromo.", code: ["string r = s;", "reverse(r.begin(), r.end());", "if (r ___ s) cout << \"PALINDROMO\";"], ops: [
+      { t: "==", ok: 1, why: "Compara el texto al revés con el original." },
+      { t: "=", why: "Un = asigna; con strings ni siquiera compila como condición." },
+      { t: "!=", why: "Al revés: diría PALINDROMO cuando no lo es." } ] },
+    { m: "Convierte el carácter '7' en el número 7.", code: ["char c = '7';", "int d = c - ___;"], ops: [
+      { t: "'0'", ok: 1, why: "'7' - '0' = 7 porque los dígitos son seguidos en ASCII." },
+      { t: "0", why: "c - 0 da el código ASCII de '7': 55." },
+      { t: "'7'", why: "'7' - '7' da 0." } ] },
+    { m: "Convierte el número 2027 en texto.", code: ["int n = 2027;", "string s = ___(n);"], ops: [
+      { t: "to_string", ok: 1, why: "to_string convierte un número en texto." },
+      { t: "stoi", why: "stoi hace lo contrario: texto a número." },
+      { t: "string", why: "string(n) no convierte un número en texto: no compila." } ] } ] },
+  { nombre: "El Recursivo Sin Fin", rondas: [
+    { m: "Fibonacci: fib(0) = 0 y fib(1) = 1.", code: ["int fib(int n) {", "    if (n <= ___) return n;", "    return fib(n - 1) + fib(n - 2);", "}"], ops: [
+      { t: "1", ok: 1, why: "fib(0) = 0 y fib(1) = 1 se regresan directo." },
+      { t: "0", why: "fib(1) daría fib(0) + fib(-1) = -1: los valores salen mal." },
+      { t: "-1", why: "Los casos base quedan mal y los resultados salen negativos." } ] },
+    { m: "Termina de definir el struct.", code: ["struct Alumno {", "    string nombre;", "    double cal;", "}___"], ops: [
+      { t: ";", ok: 1, why: "Un struct termina con punto y coma después de la llave." },
+      { t: "(nada)", why: "Sin ; no compila." },
+      { t: ".", why: "El punto no cierra un struct." } ] },
+    { m: "La función solo imprime; no regresa nada.", code: ["___ saluda() {", "    cout << \"Hola\";", "}"], ops: [
+      { t: "void", ok: 1, why: "void significa que no regresa valor." },
+      { t: "int", why: "int promete regresar un número y aquí no hay return." },
+      { t: "string", why: "string promete regresar un texto y aquí no hay return." } ] } ] },
+],
+cppc: [
+  { nombre: "El Juez Implacable", rondas: [
+    { m: "n llega a 100,000. ¿Qué complejidad entra en 1 segundo?", code: ["// n <= 100000", "// algoritmo:", "___"], ops: [
+      { t: "O(n log n)", ok: 1, why: "Unos 1.7 millones de pasos: sobra tiempo." },
+      { t: "O(n²)", why: "10^10 pasos: muchísimo más que 10^8." },
+      { t: "O(2^n)", why: "2^100000 pasos: imposible." } ] },
+    { m: "Resuelve t casos de prueba (con t = 3 deben ser 3).", code: ["int t; cin >> t;", "while (___) {", "    // resolver un caso", "}"], ops: [
+      { t: "t--", ok: 1, why: "Revisa t y luego lo baja: 3 vueltas." },
+      { t: "t", why: "t nunca baja: ciclo infinito." },
+      { t: "--t", why: "Baja antes de revisar: con t = 3 solo hace 2 casos." } ] },
+    { m: "a = b = 100,000. Guarda a × b sin desbordarte.", code: ["int a = 100000, b = 100000;", "long long r = ___;"], ops: [
+      { t: "(long long)a * b", ok: 1, why: "Conviertes antes de multiplicar: 10,000,000,000." },
+      { t: "a * b", why: "a * b se calcula en int y se desborda antes de guardarse." },
+      { t: "(long long)(a * b)", why: "El desbordamiento ya pasó dentro del paréntesis: 1,410,065,408." } ] } ] },
+  { nombre: "El Coleccionista", rondas: [
+    { m: "Un map guarda las claves ordenadas. Debe salir: ajo", code: ["map<string, int> m = {{\"pera\", 1}, {\"ajo\", 2}};", "cout << m.begin()->___;"], ops: [
+      { t: "first", ok: 1, why: "first es la clave; la menor alfabéticamente es ajo." },
+      { t: "second", why: "second es el valor: saldría 2." },
+      { t: "key", why: "No existe key: se usa first." } ] },
+    { m: "Debe salir 3, el último que entró.", code: ["stack<int> s;", "s.push(1); s.push(2); s.push(3);", "cout << s.___();"], ops: [
+      { t: "top", ok: 1, why: "top() es el último en entrar." },
+      { t: "front", why: "stack no tiene front: no compila." },
+      { t: "back", why: "stack no tiene back: no compila." } ] },
+    { m: "Se agregaron 4, 9 y 1 a la cola de prioridad.", code: ["priority_queue<int> pq;", "pq.push(4); pq.push(9); pq.push(1);", "if (pq.top() == ___) cout << \"BIEN\";"], ops: [
+      { t: "9", ok: 1, why: "Por defecto priority_queue saca el mayor." },
+      { t: "1", why: "Saca el mayor, no el menor (para eso se usa greater)." },
+      { t: "4", why: "No es una fila: no saca el primero que entró." } ] } ] },
+  { nombre: "La Bestia Bruta", rondas: [
+    { m: "Dos punteros en un vector ordenado: la suma quedó corta.", code: ["while (i < j) {", "    if (v[i] + v[j] < meta) ___;", "    else if (v[i] + v[j] > meta) j--;", "    else break;", "}"], ops: [
+      { t: "i++", ok: 1, why: "Si la suma es chica, mueves i a un número más grande." },
+      { t: "j--", why: "La suma se haría todavía más chica." },
+      { t: "i--", why: "i se sale hacia atrás." } ] },
+    { m: "binary_search necesita algo antes.", code: ["___(v.begin(), v.end());", "bool esta = binary_search(v.begin(), v.end(), x);"], ops: [
+      { t: "sort", ok: 1, why: "La búsqueda binaria solo funciona en un vector ordenado." },
+      { t: "reverse", why: "Invertido queda de mayor a menor y binary_search espera de menor a mayor." },
+      { t: "unique", why: "unique quita repetidos seguidos, pero no ordena." } ] },
+    { m: "Construye las sumas prefijas.", code: ["p[0] = 0;", "for (int i = 0; i < n; i++)", "    p[i + 1] = ___;"], ops: [
+      { t: "p[i] + v[i]", ok: 1, why: "Cada prefijo es el anterior más el elemento nuevo." },
+      { t: "v[i]", why: "Solo guarda el elemento, no la suma acumulada." },
+      { t: "p[i] + v[i + 1]", why: "Se salta v[0] y en la última vuelta se sale del vector." } ] } ] },
+  { nombre: "El Primo Oscuro", rondas: [
+    { m: "¿Es primo n? (n puede ser hasta 10^12)", code: ["for (long long d = 2; ___; d++)", "    if (n % d == 0) return false;"], ops: [
+      { t: "d * d <= n", ok: 1, why: "Basta revisar hasta la raíz: un millón de pasos para 10^12." },
+      { t: "d < n", why: "Funciona, pero es O(n): con 10^12 no termina a tiempo." },
+      { t: "d <= 2", why: "Solo revisa el 2." } ] },
+    { m: "Mínimo común múltiplo de a y b.", code: ["long long mcm = a / gcd(a, b) * ___;"], ops: [
+      { t: "b", ok: 1, why: "mcm = a · b / mcd, dividiendo primero para no desbordarse." },
+      { t: "a", why: "Saldría a² / mcd." },
+      { t: "gcd(a, b)", why: "Saldría a otra vez." } ] },
+    { m: "x debe valer 8.", code: ["int x = 1 << ___;"], ops: [
+      { t: "3", ok: 1, why: "1 << 3 = 2³ = 8." },
+      { t: "8", why: "1 << 8 = 256." },
+      { t: "2", why: "1 << 2 = 4." } ] } ] },
+  { nombre: "El Laberinto Viviente", rondas: [
+    { m: "El grafo es NO dirigido. Agrega la arista u–v.", code: ["adj[u].push_back(v);", "___"], ops: [
+      { t: "adj[v].push_back(u);", ok: 1, why: "En un grafo no dirigido la arista va en los dos sentidos." },
+      { t: "(nada)", why: "Solo podrías ir de u a v, no de regreso." },
+      { t: "adj[u].push_back(u);", why: "Eso es una arista de u consigo mismo." } ] },
+    { m: "BFS: distancia del vecino.", code: ["for (int v : adj[u])", "    if (dist[v] == -1) {", "        dist[v] = ___;", "        q.push(v);", "    }"], ops: [
+      { t: "dist[u] + 1", ok: 1, why: "El vecino está un paso más lejos que u." },
+      { t: "1", why: "Todos los nodos quedarían a distancia 1." },
+      { t: "dist[v] + 1", why: "dist[v] es -1: quedaría en 0." } ] },
+    { m: "Cuenta las islas.", code: ["if (mapa[i][j] == 1 && !vis[i][j]) {", "    islas___;", "    dfs(i, j);", "}"], ops: [
+      { t: "++", ok: 1, why: "Cada tierra sin visitar empieza una isla nueva." },
+      { t: "--", why: "Contarías hacia abajo." },
+      { t: " = 1", why: "Siempre diría que hay una isla." } ] } ] },
+  { nombre: "El Dragón Dinámico", rondas: [
+    { m: "Caminos en una cuadrícula moviéndote solo a la derecha o hacia abajo.", code: ["dp[i][j] = ___;"], ops: [
+      { t: "dp[i - 1][j] + dp[i][j - 1]", ok: 1, why: "Llegas desde arriba o desde la izquierda." },
+      { t: "dp[i - 1][j] * dp[i][j - 1]", why: "Los caminos se suman, no se multiplican." },
+      { t: "dp[i - 1][j - 1] + 1", why: "No puedes moverte en diagonal." } ] },
+    { m: "Mochila 0/1: cada objeto se usa una vez.", code: ["for (auto [p, v] : objetos)", "    for (int w = W; w >= p; ___)", "        dp[w] = max(dp[w], dp[w - p] + v);"], ops: [
+      { t: "w--", ok: 1, why: "Ir de W hacia abajo evita usar el mismo objeto dos veces." },
+      { t: "w++", why: "w crece sin parar desde W: se sale del vector." },
+      { t: "w -= 2", why: "Te saltas capacidades." } ] },
+    { m: "Subsecuencia creciente más larga.", code: ["for (int j = 0; j < i; j++)", "    if (v[j] < v[i])", "        dp[i] = max(dp[i], ___);"], ops: [
+      { t: "dp[j] + 1", ok: 1, why: "Alargas la subsecuencia que terminaba en j con v[i]." },
+      { t: "dp[j]", why: "No cuentas el elemento i." },
+      { t: "dp[i] + 1", why: "Crecería en cada vuelta aunque no se alargue nada." } ] } ] },
+  { nombre: "El Glitch Supremo", rondas: [
+    { m: "Espacio para un segment tree recursivo.", code: ["vector<long long> st(___ * n);"], ops: [
+      { t: "4", ok: 1, why: "4n alcanza siempre para el árbol recursivo." },
+      { t: "2", why: "2n no siempre alcanza para la versión recursiva cuando n no es potencia de 2." },
+      { t: "1", why: "n no alcanza: el árbol tiene más nodos que hojas." } ] },
+    { m: "Hashing de strings: que el número no crezca de más.", code: ["h = (h * B + (s[i] - 'a' + 1)) ___ MOD;"], ops: [
+      { t: "%", ok: 1, why: "Reduces módulo MOD en cada paso." },
+      { t: "/", why: "Dividir destruye la información del hash." },
+      { t: "+", why: "Sumar MOD no reduce nada: se desborda." } ] },
+    { m: "La plantilla de concurso.", code: ["ios_base::sync_with_stdio(false);", "cin.tie(___);"], ops: [
+      { t: "nullptr", ok: 1, why: "cin.tie(nullptr) desata cin de cout para leer más rápido." },
+      { t: "true", why: "tie recibe un puntero, no un bool: no compila." },
+      { t: "&cin", why: "tie espera un flujo de salida; &cin no compila." } ] } ] },
+],
+};
+
+</script>
+<script>
+(function () {
+"use strict";
+const MUNDOS = window.MUNDOS;
+const $ = (id) => document.getElementById(id);
+const CLAVE = "hellium_sobrevive_v1";
+const PROFE = /[?&]profe=1\b/.test(location.search);
+const VEL = /[?&]rapido=1\b/.test(location.search) ? 8 : 1;
+// ------------------------------------------------------------------ sonido (todo sintetizado, sin archivos)
+const SON = { ctx: null, fx: true, mus: true, master: null, gMus: null, gFx: null, tema: "mapa", paso: 0, sig: 0, timer: 0 };
+try { const a = JSON.parse(localStorage.getItem("hellium_sonido") || "null"); if (a) { SON.fx = !!a.fx; SON.mus = !!a.mus; } } catch (e) {}
+function guardarSonido() { try { localStorage.setItem("hellium_sonido", JSON.stringify({ fx: SON.fx, mus: SON.mus })); } catch (e) {} }
+function audioListo() {
+  if (!SON.ctx) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      SON.ctx = new AC();
+      SON.master = SON.ctx.createGain(); SON.master.gain.value = 0.55; SON.master.connect(SON.ctx.destination);
+      SON.gMus = SON.ctx.createGain(); SON.gMus.gain.value = SON.mus ? 0.13 : 0; SON.gMus.connect(SON.master);
+      SON.gFx = SON.ctx.createGain(); SON.gFx.gain.value = SON.fx ? 0.5 : 0; SON.gFx.connect(SON.master);
+      const b = SON.ctx.createBuffer(1, SON.ctx.sampleRate, SON.ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      SON.ruidoBuf = b;
+      SON.sig = SON.ctx.currentTime + 0.1;
+      SON.timer = setInterval(programar, 25);
+    } catch (e) { SON.ctx = null; return false; }
+  }
+  if (SON.ctx.state === "suspended") SON.ctx.resume().catch(() => {});
+  return true;
+}
+document.addEventListener("pointerdown", audioListo, true);
+document.addEventListener("keydown", audioListo, true);
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function tono(f, dur, tipo, vol, f2, cuando, destino) {
+  if (!SON.ctx) return;
+  const c = SON.ctx, t = cuando || c.currentTime, o = c.createOscillator(), g = c.createGain();
+  o.type = tipo || "square"; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.3, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(destino || SON.gFx); o.start(t); o.stop(t + dur + 0.02);
+}
+function ruido(dur, vol, frec, cuando, destino, tipoFiltro) {
+  if (!SON.ctx) return;
+  const c = SON.ctx, t = cuando || c.currentTime, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = SON.ruidoBuf; fl.type = tipoFiltro || "lowpass"; fl.frequency.value = frec || 1200;
+  g.gain.setValueAtTime(vol || 0.3, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(destino || SON.gFx); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+}
+const SFX = {
+  clic() { tono(880, 0.05, "square", 0.12); },
+  disparo() { tono(1200, 0.18, "square", 0.22, 220); },
+  explosion() { ruido(0.5, 0.6, 900); tono(120, 0.35, "sine", 0.4, 40); },
+  boom() { ruido(1.1, 0.8, 600); tono(90, 0.9, "sine", 0.5, 30); },
+  rayo() { ruido(0.35, 0.6, 5000, 0, 0, "highpass"); tono(1800, 0.25, "sawtooth", 0.12, 200); },
+  caer() { tono(700, 0.8, "triangle", 0.3, 80); },
+  pinchos() { tono(300, 0.15, "sawtooth", 0.25, 120); ruido(0.2, 0.3, 2000); },
+  muerte() { if (!SON.ctx) return; const t = SON.ctx.currentTime + 0.35; [64, 60, 57, 52].forEach((m, k) => tono(hz(m), 0.22, "triangle", 0.28, 0, t + k * 0.17)); },
+  victoria() { if (!SON.ctx) return; const t = SON.ctx.currentTime; [72, 76, 79, 84].forEach((m, k) => tono(hz(m), 0.16, "square", 0.18, 0, t + k * 0.09)); tono(hz(88), 0.4, "square", 0.16, 0, t + 0.38); },
+  salto() { tono(400, 0.1, "square", 0.08, 800); },
+  puerta() { tono(260, 0.12, "square", 0.15); tono(390, 0.18, "square", 0.15, 0, SON.ctx && SON.ctx.currentTime + 0.1); },
+  golpeJefe() { ruido(0.25, 0.5, 1500); tono(180, 0.25, "square", 0.3, 60); },
+  herido() { tono(500, 0.3, "sawtooth", 0.25, 90); },
+  risa() { if (!SON.ctx) return; const t = SON.ctx.currentTime; [0, 0.14, 0.28].forEach((d) => tono(520, 0.1, "square", 0.1, 380, t + d)); },
+  jefeMuere() { SFX.boom(); if (!SON.ctx) return; const t = SON.ctx.currentTime + 0.5; [60, 64, 67, 72, 76, 79, 84].forEach((m, k) => tono(hz(m), 0.14, "square", 0.16, 0, t + k * 0.07)); },
+  paso() { tono(180, 0.05, "square", 0.08, 120); },
+  llega() { if (!SON.ctx) return; const t = SON.ctx.currentTime; tono(hz(79), 0.1, "square", 0.12, 0, t); tono(hz(84), 0.2, "square", 0.12, 0, t + 0.09); },
+  tiempo() { tono(1500, 0.06, "square", 0.08); },
+};
+function sfx(n) { if (SON.fx && audioListo() && SFX[n]) SFX[n](); }
+
+// música: secuenciador de 16 pasos con tres temas
+const TEMAS = {
+  mapa: { bpm: 112, acordes: [[48, [60, 64, 67]], [45, [57, 60, 64]], [41, [53, 57, 60]], [43, [55, 59, 62]]], arp: [0, 1, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1], bombo: [0, 8], caja: [], hat: 2 },
+  nivel: { bpm: 132, acordes: [[45, [57, 60, 64]], [41, [53, 57, 60]], [48, [60, 64, 67]], [43, [55, 59, 62]]], arp: [0, 1, 2, 3, 2, 1, 0, 2, 0, 1, 2, 3, 2, 3, 1, 2], bombo: [0, 8], caja: [4, 12], hat: 1 },
+  jefe: { bpm: 158, acordes: [[45, [57, 60, 64]], [45, [57, 60, 64]], [41, [53, 57, 60]], [40, [52, 56, 59]]], arp: [0, 3, 1, 3, 2, 3, 1, 3, 0, 3, 1, 3, 2, 1, 2, 3], bombo: [0, 4, 8, 10, 12], caja: [4, 12], hat: 1, bajo16: true },
+};
+function programar() {
+  if (!SON.ctx || SON.ctx.state !== "running") return;
+  const T = TEMAS[SON.tema] || TEMAS.mapa, d16 = 60 / T.bpm / 4;
+  if (SON.sig < SON.ctx.currentTime - 0.2) SON.sig = SON.ctx.currentTime + 0.05;
+  while (SON.sig < SON.ctx.currentTime + 0.15) {
+    const t = SON.sig, st = SON.paso % 16, compas = Math.floor(SON.paso / 16) % 4;
+    const [raiz, tri] = T.acordes[compas], notas = [tri[0], tri[1], tri[2], tri[0] + 12];
+    if (SON.mus) {
+      if (T.bajo16 || st % 2 === 0) tono(hz(raiz + (st % 4 === 2 ? 12 : 0)), d16 * 1.6, "triangle", 0.55, 0, t, SON.gMus);
+      tono(hz(notas[T.arp[st]] + 12), d16 * 0.9, "square", 0.13, 0, t, SON.gMus);
+      if (T.bombo.includes(st)) tono(150, 0.14, "sine", 0.7, 45, t, SON.gMus);
+      if (T.caja.includes(st)) ruido(0.12, 0.35, 2500, t, SON.gMus, "bandpass");
+      if (st % 2 === T.hat % 2) ruido(0.03, 0.12, 7000, t, SON.gMus, "highpass");
+    }
+    SON.paso++; SON.sig += d16;
+  }
+}
+function ponTema(t) { if (SON.tema !== t) { SON.tema = t; SON.paso = 0; } }
+function aplicarVolumen() {
+  if (SON.ctx) { SON.gMus.gain.value = SON.mus ? 0.13 : 0; SON.gFx.gain.value = SON.fx ? 0.5 : 0; }
+  document.querySelectorAll(".bMus").forEach((b) => { b.classList.toggle("apagado", !SON.mus); b.setAttribute("aria-pressed", SON.mus); });
+  document.querySelectorAll(".bFx").forEach((b) => { b.classList.toggle("apagado", !SON.fx); b.setAttribute("aria-pressed", SON.fx); });
+}
+
+
+// ------------------------------------------------------------------ progreso
+let P = { hechos: {}, muertes: 0, intentos: {}, pos: {}, tiempos: {} };
+try { const x = JSON.parse(localStorage.getItem(CLAVE) || "null"); if (x && x.hechos) P = Object.assign(P, x); } catch (e) {}
+if (!P.pos) P.pos = {};
+if (!P.tiempos) P.tiempos = {};
+const fmt = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const totalMundo = (m) => m.todos.reduce((a, n) => a + (P.tiempos[n.id] || 0), 0);
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(P)); } catch (e) {} }
+
+// índice de niveles
+const ENEM = { pseint: "#84cc16", cppb: "#f97316", cppc: "#a855f7" };
+MUNDOS.forEach((m) => {
+  const J = (window.JEFES || {})[m.id] || [];
+  m.unidades.forEach((u, ui) => {
+    const j = J[ui];
+    if (j && !u.niveles.some((n) => n.esJefe)) u.niveles.push({ esJefe: true, t: j.nombre, m: "", rondas: j.rondas, code: [], ops: [], esc: { tipo: "jefe" }, ap: "" });
+  });
+});
+const LISTA = {};
+MUNDOS.forEach((m, mi) => {
+  m.todos = [];
+  m.unidades.forEach((u, ui) => u.niveles.forEach((n, ni) => {
+    n.id = m.id + "-" + (ui + 1) + "-" + (ni + 1);
+    n.mundo = m; n.unidad = u; n.ui = ui; n.num = m.todos.length + 1;
+    m.todos.push(n); LISTA[n.id] = n;
+  }));
+});
+const hecho = (n) => n.id in P.hechos;
+function abierto(n) {
+  if (PROFE) return true;
+  const i = n.mundo.todos.indexOf(n);
+  return i === 0 || hecho(n.mundo.todos[i - 1]);
+}
+
+// ------------------------------------------------------------------ pantallas
+function ver(id) {
+  document.querySelectorAll(".pant").forEach((s) => s.classList.toggle("on", s.id === id));
+  window.scrollTo(0, 0);
+  if (id !== "nivel") { parar(); RL.corre = false; }
+  ponTema(id === "nivel" ? (N && N.esJefe ? "jefe" : "nivel") : "mapa");
+}
+
+function pintarInicio() {
+  const L = $("listaMundos"); L.innerHTML = "";
+  MUNDOS.forEach((m, k) => {
+    const h = m.todos.filter(hecho).length, tot = m.todos.length;
+    const b = document.createElement("button");
+    b.className = "mundo"; b.style.setProperty("--c", m.color);
+    b.innerHTML = `<div class="n">MUNDO ${k + 1}</div><div class="t">${m.nombre}</div><div class="d">${m.desc}</div>
+      <div class="barra"><i style="width:${(100 * h / tot).toFixed(1)}%"></i></div><div class="p">${h} de ${tot} niveles · ${m.unidades.length} jefes · tiempo ${fmt(totalMundo(m))}</div>`;
+    b.onclick = () => abrirMapa(m);
+    L.appendChild(b);
+  });
+  $("totMuertes").textContent = "Muertes totales: " + P.muertes;
+}
+
+let mundoAct = null;
+const SVG_HEROE = `<svg viewBox="0 0 40 50" width="40" height="50" aria-hidden="true"><ellipse cx="20" cy="47" rx="12" ry="2.6" fill="rgba(0,0,0,.45)"/><rect x="6" y="6" width="28" height="38" rx="13" fill="#0b0b10" stroke="#ffffff30"/><ellipse cx="15" cy="20" rx="3.6" ry="4.6" fill="#fff"/><ellipse cx="25" cy="20" rx="3.6" ry="4.6" fill="#fff"/><circle cx="16" cy="21" r="1.7" fill="#0b0b10"/><circle cx="26" cy="21" r="1.7" fill="#0b0b10"/><rect x="10" y="42" width="6" height="4" fill="#0b0b10"/><rect x="24" y="42" width="6" height="4" fill="#0b0b10"/></svg>`;
+function svgVirus(col, tam, jefe) {
+  let p = "";
+  const n = jefe ? 12 : 8;
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2, c = Math.cos(a), s2 = Math.sin(a);
+    p += `<line x1="${(50 + c * 29).toFixed(1)}" y1="${(50 + s2 * 29).toFixed(1)}" x2="${(50 + c * 43).toFixed(1)}" y2="${(50 + s2 * 43).toFixed(1)}" stroke="${col}" stroke-width="6" stroke-linecap="round"/><circle cx="${(50 + c * 44).toFixed(1)}" cy="${(50 + s2 * 44).toFixed(1)}" r="5" fill="${col}"/>`;
+  }
+  const cuernos = jefe ? `<path d="M30 28 L20 4 L42 22Z M70 28 L80 4 L58 22Z" fill="#fde68a"/>` : "";
+  const boca = jefe ? `<path d="M33 61 Q50 78 67 61 L63 66 L59 61 L55 67 L50 61 L45 67 L41 61 L37 66Z" fill="#fff"/>` : `<path d="M40 64 Q50 57 60 64" stroke="#0b0b10" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 100 100" width="${tam}" height="${tam}" aria-hidden="true">${p}${cuernos}<circle cx="50" cy="50" r="31" fill="${col}"/><path d="M32 39 L45 46 M68 39 L55 46" stroke="#0b0b10" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="51" r="6.5" fill="#fff"/><circle cx="60" cy="51" r="6.5" fill="#fff"/><circle cx="40" cy="52" r="3.2" fill="#0b0b10"/><circle cx="60" cy="52" r="3.2" fill="#0b0b10"/>${boca}</svg>`;
+}
+let paseo = 0;
+function abrirMapa(m) {
+  mundoAct = m;
+  cancelAnimationFrame(paseo);
+  document.documentElement.style.setProperty("--c", m.color);
+  $("mapaTitulo").textContent = m.nombre;
+  const mm = m.todos.reduce((a, n) => a + (P.intentos[n.id] || 0), 0);
+  $("mapaMuertes").innerHTML = "Muertes: <b>" + mm + "</b> · Tiempo: <b>" + fmt(totalMundo(m)) + "</b>";
+  const C = $("mapaUnidades"); C.innerHTML = "";
+  const col = ENEM[m.id] || "#84cc16";
+  const pts = []; let y = 10, k = 0, html = "";
+  m.unidades.forEach((u, ui) => {
+    const ok = u.niveles.every(hecho);
+    html += `<div class="banda${ok ? " lista" : ""}" style="top:${y}px"><b>Unidad ${ui + 1} · ${esc(u.t)}</b><span>${esc(u.d)}</span></div>`;
+    y += 104;
+    u.niveles.forEach((n) => {
+      const x = n.esJefe ? 50 : 50 + Math.sin(k * 1.1 + 0.6) * 28;
+      const tam = n.esJefe ? 92 : 60;
+      pts.push({ x, y: y + tam / 2, n, tam });
+      const ab = abierto(n), hh = hecho(n);
+      const cls = "nodo" + (n.esJefe ? " jefe" : "") + (hh ? " hecho" : "") + (ab ? "" : " lock");
+      const dentro = n.esJefe ? svgVirus(hh ? "#64748b" : col, 70, true) : (hh ? "&#10003;" : n.num);
+      html += `<button class="${cls}" data-id="${n.id}" style="left:${x}%;top:${y}px;width:${tam}px;height:${tam}px" aria-label="${n.esJefe ? "Jefe final: " + esc(n.t) : "Nivel " + n.num}">${dentro}${hh ? `<i class="perf${P.hechos[n.id] === 0 ? " oro" : ""}">${P.hechos[n.id] === 0 ? "PERFECTO · " : ""}${fmt(P.tiempos[n.id] || 0)}</i>` : ""}</button>`;
+      if (n.esJefe) html += `<div class="nomJefe${hh ? " vencido" : ""}" style="left:${x}%;top:${y + tam + 6}px">${hh ? "VENCIDO · " : "JEFE · "}${esc(n.t)}</div>`;
+      else if (!hh) html += `<div class="bicho" style="left:calc(${x}% ${x > 50 ? "- 66px" : "+ 36px"});top:${y - 6}px">${svgVirus(col, 30, false)}</div>`;
+      y += n.esJefe ? 150 : 98; k++;
+    });
+    y += 6;
+  });
+  // camino
+  let d = "";
+  pts.forEach((p, i) => { if (!i) d += `M${p.x} ${p.y}`; else { const q = pts[i - 1], dy = (p.y - q.y) / 2; d += ` C${q.x} ${q.y + dy} ${p.x} ${p.y - dy} ${p.x} ${p.y}`; } });
+  const meta = Math.max(0, m.todos.findIndex((n) => !hecho(n)));
+  const destino = m.todos.every(hecho) ? pts.length - 1 : meta;
+  let hecho_d = "";
+  for (let i = 0; i <= destino && i < pts.length; i++) { const p = pts[i]; if (!i) hecho_d += `M${p.x} ${p.y}`; else { const q = pts[i - 1], dy = (p.y - q.y) / 2; hecho_d += ` C${q.x} ${q.y + dy} ${p.x} ${p.y - dy} ${p.x} ${p.y}`; } }
+  C.innerHTML = `<div class="ruta" style="height:${y + 30}px"><svg class="camino" viewBox="0 0 100 ${y + 30}" preserveAspectRatio="none"><path d="${d}" class="c1"/><path d="${hecho_d}" class="c2"/></svg>${html}<div class="heroeMapa" id="heroeMapa">${SVG_HEROE}</div></div>`;
+  C.querySelectorAll(".nodo").forEach((b) => (b.onclick = () => { const n = LISTA[b.dataset.id]; if (abierto(n)) abrirNivel(n); }));
+  ver("mapa");
+  // el monito camina desde donde se quedó hasta el siguiente nivel
+  const hm = $("heroeMapa");
+  let desde = P.pos[m.id]; if (desde == null || desde > destino) desde = destino;
+  const ponEn = (x, yy) => { hm.style.left = x + "%"; hm.style.top = yy - 66 + "px"; };
+  const enfocar = (yy) => window.scrollTo({ top: Math.max(0, yy - innerHeight * 0.45 + C.getBoundingClientRect().top + scrollY - C.offsetTop * 0) - 0, behavior: "auto" });
+  ponEn(pts[desde].x, pts[desde].y);
+  const absY = (yy) => C.getBoundingClientRect().top + scrollY + yy;
+  window.scrollTo(0, Math.max(0, absY(pts[desde].y) - innerHeight * 0.5));
+  const marcar = () => { const b = C.querySelector(`.nodo[data-id="${pts[destino].n.id}"]`); if (b && !hecho(pts[destino].n)) b.classList.add("sig"); };
+  if (desde === destino) { marcar(); P.pos[m.id] = destino; guardar(); return; }
+  hm.classList.add("camina");
+  let seg = desde, t0 = 0;
+  const paso = (now) => {
+    if (!t0) t0 = now;
+    const f = Math.min(1, (now - t0) / 520), q = pts[seg], p = pts[seg + 1];
+    const dy = (p.y - q.y) / 2, u = f, iu = 1 - u;
+    const bx = iu * iu * iu * q.x + 3 * iu * iu * u * q.x + 3 * iu * u * u * p.x + u * u * u * p.x;
+    const by = iu * iu * iu * q.y + 3 * iu * iu * u * (q.y + dy) + 3 * iu * u * u * (p.y - dy) + u * u * u * p.y;
+    ponEn(bx, by);
+    window.scrollTo(0, Math.max(0, absY(by) - innerHeight * 0.5));
+    if (f >= 1) { seg++; t0 = 0; if (seg >= destino) { hm.classList.remove("camina"); P.pos[m.id] = destino; guardar(); marcar(); sfx("llega"); return; } }
+    if (Math.floor(f * 4) !== paso.u) { paso.u = Math.floor(f * 4); sfx("paso"); }
+    paseo = requestAnimationFrame(paso);
+  };
+  setTimeout(() => (paseo = requestAnimationFrame(paso)), 350);
+}
+
+// ------------------------------------------------------------------ resaltado de código
+const KW = {
+  pseint: /^(Algoritmo|FinAlgoritmo|Definir|Como|Leer|Escribir|Si|Entonces|SiNo|FinSi|Segun|Hacer|FinSegun|De|Otro|Modo|Mientras|FinMientras|Para|Hasta|Con|Paso|FinPara|Repetir|Que|Y|O|NO|MOD|Dimension)$/,
+  cpp: /^(include|using|namespace|std|int|main|return|if|else|for|while|do|const|void|auto|true|false|break|continue|struct|long|double|char|bool|string|vector|map|set|multiset|queue|stack|deque|priority_queue|pair|greater|less|cin|cout|endl)$/,
+};
+const TY = { pseint: /^(Entero|Real|Caracter|Logico|Verdadero|Falso)$/, cpp: /^(int|long|double|char|bool|string|vector|map|set|multiset|queue|stack|deque|priority_queue|pair|void|auto)$/ };
+function esc(s) { return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]); }
+function resaltar(linea, lang) {
+  let out = "";
+  const re = /(\/\/.*$)|("[^"]*")|('[^']*')|(___)|(\b\d+(?:\.\d+)?\b)|([A-Za-zÁÉÍÓÚáéíóúñÑ_]\w*)(?=\s*\()|([A-Za-zÁÉÍÓÚáéíóúñÑ_]\w*)|(\s+)|(.)/g;
+  let m;
+  while ((m = re.exec(linea))) {
+    if (m[1]) out += `<span class="co">${esc(m[1])}</span>`;
+    else if (m[2] || m[3]) out += `<span class="st">${esc(m[2] || m[3])}</span>`;
+    else if (m[4]) out += `<span class="hueco" id="hueco">&nbsp;?&nbsp;</span>`;
+    else if (m[5]) out += `<span class="nu">${m[5]}</span>`;
+    else if (m[6]) out += (KW[lang].test(m[6]) ? `<span class="kw">${m[6]}</span>` : `<span class="fn">${esc(m[6])}</span>`);
+    else if (m[7]) out += TY[lang].test(m[7]) ? `<span class="ty">${m[7]}</span>` : KW[lang].test(m[7]) ? `<span class="kw">${m[7]}</span>` : esc(m[7]);
+    else out += esc(m[8] || m[9]);
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ nivel
+let N = null, opsOrden = [], jugando = false, muertesNivel = 0;
+// reloj estilo competencia: se pausa mientras lees la explicación; cada error suma 10 s
+const RL = { acum: 0, desde: 0, corre: false };
+const rlValor = () => (RL.acum + (RL.corre ? performance.now() - RL.desde : 0)) / 1000;
+function rlInicia() { RL.acum = 0; RL.desde = performance.now(); RL.corre = true; }
+function rlPausa() { if (RL.corre) { RL.acum += performance.now() - RL.desde; RL.corre = false; } }
+function rlSigue() { if (!RL.corre) { RL.desde = performance.now(); RL.corre = true; } }
+function rlCastigo() { RL.acum += 10000; }
+function guardaTiempo() {
+  const s = Math.round(rlValor()), antes = P.tiempos[N.id], record = antes == null || s < antes;
+  if (record) P.tiempos[N.id] = s;
+  return `<div class="crono"><span>Tiempo <b>${fmt(s)}</b></span><span>Récord <b>${fmt(record ? s : antes)}</b></span>${record && antes != null ? '<span class="nuevo">¡Nuevo récord!</span>' : ""}</div>`;
+}
+function barajar(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+let JF = null;
+function abrirNivel(n) {
+  N = n; muertesNivel = 0;
+  document.documentElement.style.setProperty("--c", n.mundo.color);
+  $("hudNivel").textContent = n.esJefe ? "Jefe final" : "Nivel " + n.num;
+  $("hudUnidad").textContent = n.mundo.nombre + " · " + n.unidad.t;
+  $("pista").classList.remove("on");
+  $("btnSaltar").style.display = "none";
+  ver("nivel");
+  rlInicia();
+  if (n.esJefe) {
+    $("pista").textContent = "Pista: cada acierto le quita vida al jefe. Tienes 3 vidas; si las pierdes, empiezas la pelea de nuevo.";
+    JF = { r: 0, vidas: 3 };
+    escena = crearEscena(N); arrancar();
+    mostrarRonda();
+    return;
+  }
+  JF = null;
+  $("mision").innerHTML = "<b>" + esc(n.t) + ".</b> " + n.m;
+  $("pista").textContent = "Pista: " + (n.pista || "Lee con calma cada opción y piensa qué haría la computadora, paso a paso.");
+  prepararIntento();
+}
+
+function pintarCodigo(code) {
+  $("codigo").innerHTML = code.map((l) => resaltar(l, N.mundo.lang)).join("\n");
+  const largo = Math.max(...code.map((l) => l.length + (l.includes("___") ? 4 : 0)));
+  const ancho = $("codigo").clientWidth - 28;
+  $("codigo").style.fontSize = Math.max(11, Math.min(16, ancho / (largo * 0.61))) + "px";
+}
+function pintarOps(ops) {
+  opsOrden = barajar(ops);
+  const O = $("ops"); O.innerHTML = "";
+  opsOrden.forEach((o) => {
+    const b = document.createElement("button");
+    b.className = "op"; b.textContent = o.t;
+    b.onclick = () => { sfx("clic"); elegir(o); };
+    O.appendChild(b);
+  });
+}
+
+function prepararIntento() {
+  jugando = false;
+  rlSigue();
+  pintarCodigo(N.code);
+  $("hudMuertes").textContent = "Muertes: " + (P.intentos[N.id] || 0);
+  $("hudMuertes").classList.remove("rojo");
+  pintarOps(N.ops);
+  globo("");
+  escena = crearEscena(N);
+  arrancar();
+}
+
+function mostrarRonda() {
+  jugando = false;
+  rlSigue();
+  const R = N.rondas[JF.r];
+  $("mision").innerHTML = `<b>${esc(N.t)}.</b> Ronda ${JF.r + 1} de ${N.rondas.length}. ${R.m}`;
+  pintarCodigo(R.code);
+  pintarOps(R.ops);
+  $("hudMuertes").textContent = "Vidas: " + JF.vidas;
+  $("hudMuertes").classList.toggle("rojo", JF.vidas < 3);
+  globo("");
+}
+
+function elegir(o) {
+  if (jugando) return;
+  jugando = true;
+  document.querySelectorAll(".op").forEach((b) => (b.disabled = true));
+  const h = $("hueco");
+  if (h) { h.textContent = o.t; h.classList.add("lleno"); }
+  if (N.esJefe) escena.golpe(!!o.ok, () => trasGolpe(o));
+  else escena.correr(o, () => terminar(o));
+}
+
+function continuar() {
+  cerrarCapa();
+  if (N.mundo.todos.every(hecho)) finMundo(N.mundo); else abrirMapa(N.mundo);
+}
+
+function trasGolpe(o) {
+  rlPausa();
+  if (!o.ok) rlCastigo();
+  const h = $("hueco");
+  if (h) h.classList.add(o.ok ? "bien" : "mal");
+  const T = $("tarjeta");
+  if (o.ok) {
+    JF.r++;
+    if (JF.r >= N.rondas.length) {
+      if (!hecho(N)) P.hechos[N.id] = muertesNivel;
+      const crono = guardaTiempo();
+      guardar();
+      const quien = N.t.startsWith("El ") ? "al " + N.t.slice(3) : N.t.startsWith("La ") ? "a la " + N.t.slice(3) : "a " + N.t;
+      T.innerHTML = `<div class="ti vivo">¡Derrotaste ${esc(quien)}!</div><p>${o.why}</p>
+        <div class="aprende"><b>Unidad superada:</b> ${esc(N.unidad.t)}.</div>${crono}
+        <div class="bts"><button id="bRep">Pelear otra vez</button><button class="pri" id="bSig">Continuar</button></div>`;
+      $("bRep").onclick = () => { cerrarCapa(); abrirNivel(N); };
+      $("bSig").onclick = continuar;
+    } else {
+      T.innerHTML = `<div class="ti vivo">¡Golpe al jefe!</div><p>${o.why}</p>
+        <div class="bts"><button class="pri" id="bSig">Siguiente ronda</button></div>`;
+      $("bSig").onclick = () => { cerrarCapa(); mostrarRonda(); };
+    }
+  } else {
+    JF.vidas--;
+    $("hudMuertes").textContent = "Vidas: " + JF.vidas; $("hudMuertes").classList.add("rojo");
+    if (JF.vidas <= 0) {
+      P.muertes++; muertesNivel++;
+      P.intentos[N.id] = (P.intentos[N.id] || 0) + 1;
+      guardar();
+      T.innerHTML = `<div class="ti muerto">Has muerto</div><p>${o.why}</p>
+        <div class="bts"><button id="bMapa">Mapa</button><button class="pri" id="bOtra">Pelear otra vez</button></div>`;
+      $("bMapa").onclick = () => { cerrarCapa(); abrirMapa(N.mundo); };
+      $("bOtra").onclick = () => { cerrarCapa(); abrirNivel(N); };
+    } else {
+      T.innerHTML = `<div class="ti muerto">¡El jefe te golpeó!</div><p>${o.why}</p><p>Te ${JF.vidas === 1 ? "queda 1 vida" : "quedan " + JF.vidas + " vidas"}.</p><p class="castigo">+10 s de penalización al reloj</p>
+        <div class="bts"><button class="pri" id="bSig">Intentar otra vez</button></div>`;
+      $("bSig").onclick = () => { cerrarCapa(); mostrarRonda(); };
+    }
+  }
+  $("capa").classList.add("on");
+}
+
+function terminar(o) {
+  rlPausa();
+  if (!o.ok) rlCastigo();
+  const h = $("hueco");
+  if (h) h.classList.add(o.ok ? "bien" : "mal");
+  const T = $("tarjeta");
+  if (o.ok) {
+    if (!hecho(N)) P.hechos[N.id] = muertesNivel;
+    const crono = guardaTiempo();
+    guardar();
+    T.innerHTML = `<div class="ti vivo">¡Sobreviviste!</div><p>${o.why || "Esa era la correcta."}</p>
+      <div class="aprende"><b>Lo que aprendiste:</b> ${N.ap}</div>${crono}
+      <div class="bts"><button id="bRep">Repetir</button><button class="pri" id="bSig">Continuar</button></div>`;
+    $("bRep").onclick = () => { cerrarCapa(); abrirNivel(N); };
+    $("bSig").onclick = continuar;
+  } else {
+    P.muertes++; muertesNivel++;
+    P.intentos[N.id] = (P.intentos[N.id] || 0) + 1;
+    guardar();
+    $("hudMuertes").textContent = "Muertes: " + P.intentos[N.id];
+    $("hudMuertes").classList.add("rojo");
+    T.innerHTML = `<div class="ti muerto">Has muerto</div><p>${o.why}</p><p class="castigo">+10 s de penalización al reloj</p>
+      <div class="bts"><button id="bMapa">Mapa</button><button class="pri" id="bOtra">Intentar de nuevo</button></div>`;
+    $("bMapa").onclick = () => { cerrarCapa(); abrirMapa(N.mundo); };
+    $("bOtra").onclick = () => { cerrarCapa(); prepararIntento(); };
+  }
+  $("capa").classList.add("on");
+}
+function cerrarCapa() { $("capa").classList.remove("on"); }
+
+function finMundo(m) {
+  const T = $("tarjeta");
+  const mm = m.todos.reduce((a, n) => a + (P.intentos[n.id] || 0), 0);
+  T.innerHTML = `<div class="final"><div class="marca">${m.nombre}</div><h2>¡Mundo completado!</h2>
+    <p>Terminaste los ${m.todos.length} niveles con ${mm} muertes.</p></div>
+    <div class="bts"><button class="pri" id="bIni">Elegir otro mundo</button></div>`;
+  $("bIni").onclick = () => { cerrarCapa(); pintarInicio(); ver("inicio"); };
+  $("capa").classList.add("on");
+}
+
+let globoT = 0;
+function globo(t) {
+  const g = $("globo");
+  if (!t) { g.classList.remove("on"); return; }
+  g.textContent = t; g.classList.add("on");
+}
+
+// ------------------------------------------------------------------ dibujo
+const cv = $("lienzo"), ctx = cv.getContext("2d");
+const W = 720, H = 430;
+ctx.setTransform(2, 0, 0, 2, 0, 0);
+let escena = null, raf = 0, tPrev = 0;
+function arrancar() { cancelAnimationFrame(raf); tPrev = performance.now(); raf = requestAnimationFrame(bucle); }
+function parar() { cancelAnimationFrame(raf); }
+function bucle(now) {
+  const dt = Math.min(0.05, (now - tPrev) / 1000) * VEL; tPrev = now;
+  if (escena) { escena.paso(dt); escena.dibujar(); }
+  const hr = $("hudReloj"); if (hr && N) { const v = rlValor(); hr.textContent = fmt(v); }
+  raf = requestAnimationFrame(bucle);
+}
+
+function hexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+function mezcla(h1, h2, k) {
+  const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16);
+  const r = Math.round((a >> 16) * (1 - k) + (b >> 16) * k), g = Math.round(((a >> 8) & 255) * (1 - k) + ((b >> 8) & 255) * k), bl = Math.round((a & 255) * (1 - k) + (b & 255) * k);
+  return `rgb(${r},${g},${bl})`;
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+const ease = (k) => (k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function rnd(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+// ------------------------------------------------------------------ escena genérica
+function crearEscena(n) {
+  const e = n.esc, col = n.mundo.color;
+  const S = { t: 0, plan: null, fin: null, part: [], rayo: null, sacudir: 0, cache: {}, proy: null };
+  const colE = ENEM[n.mundo.id] || "#84cc16";
+  const arriba = ["pantalla", "reloj", "contador"].includes(e.tipo);
+  const enemigo = e.tipo === "jefe" ? null : { x: W - 52, y: arriba ? 318 : 66, vivo: true, rie: 0 };
+  // proyección
+  let TW = 64, DX = 22, DY = 20, X0 = 60, Y0 = 330;
+  const P_ = (i, j, z) => [X0 + i * TW + j * DX, Y0 - j * DY - (z || 0)];
+  function encuadre(cols, filas, y0) {
+    TW = Math.min(118, (W - 60 - filas * 22) / cols);
+    DX = TW * 0.34; DY = TW * 0.3;
+    const ancho = cols * TW + filas * DX;
+    X0 = (W - ancho) / 2; Y0 = y0 || 345;
+  }
+  // fondo con ciudad
+  const R = rnd(n.num * 97 + n.mundo.id.length * 13);
+  const edificios = [];
+  for (let x = -20; x < W + 40;) { const w = 30 + R() * 50, h = 60 + R() * 170; edificios.push({ x, w, h, v: [] }); for (let k = 0; k < 6; k++) edificios[edificios.length - 1].v.push([R(), R()]); x += w + 4; }
+  function fondo() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, mezcla(col, "#000000", 0.72)); g.addColorStop(1, mezcla(col, "#000000", 0.9));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (const b of edificios) {
+      ctx.fillStyle = mezcla(col, "#05070f", 0.8);
+      ctx.fillRect(b.x, H - 150 - b.h, b.w, b.h + 150);
+      ctx.fillStyle = hexA("#fbbf24", 0.55);
+      for (const [a, c] of b.v) ctx.fillRect(b.x + 4 + a * (b.w - 10), H - 150 - b.h + 8 + c * (b.h - 20), 3, 3);
+    }
+  }
+  // baldosas
+  const baldosas = []; // {i,j,tipo,etq}
+  function baldosa(i, j, tipo, etq) { baldosas.push({ i, j, tipo: tipo || "", etq: etq == null ? "" : String(etq), vis: 1 }); }
+  function dibujarBaldosa(b) {
+    if (b.vis <= 0) return;
+    const a = P_(b.i, b.j), bq = P_(b.i + 1, b.j), c = P_(b.i + 1, b.j + 1), d = P_(b.i, b.j + 1);
+    const hh = TW * 0.32;
+    let top = mezcla(col, "#c7d2fe", 0.18), lado = mezcla(col, "#000000", 0.55), fr = mezcla(col, "#000000", 0.35);
+    if (b.tipo === "trampa") { top = "#7f1d1d"; fr = "#450a0a"; }
+    if (b.tipo === "meta") { top = "#166534"; fr = "#052e16"; }
+    if (b.tipo === "muro") { top = mezcla(col, "#94a3b8", 0.3); }
+    ctx.globalAlpha = b.vis;
+    const z = b.tipo === "muro" ? TW * 0.7 : 0;
+    const A = [a[0], a[1] - z], B = [bq[0], bq[1] - z], C = [c[0], c[1] - z], D = [d[0], d[1] - z];
+    // frente
+    ctx.fillStyle = fr; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(B[0], bq[1] + hh); ctx.lineTo(A[0], a[1] + hh); ctx.closePath(); ctx.fill();
+    // lado derecho
+    ctx.fillStyle = lado; ctx.beginPath(); ctx.moveTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.lineTo(C[0], c[1] + hh); ctx.lineTo(B[0], bq[1] + hh); ctx.closePath(); ctx.fill();
+    // arriba
+    ctx.fillStyle = top; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.lineTo(D[0], D[1]); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = hexA("#ffffff", 0.12); ctx.lineWidth = 1; ctx.stroke();
+    // circuito decorativo
+    ctx.strokeStyle = hexA(col, 0.55); ctx.lineWidth = 1.2; ctx.beginPath();
+    const m1 = P_(b.i + 0.2, b.j + 0.5, z), m2 = P_(b.i + 0.8, b.j + 0.5, z); ctx.moveTo(m1[0], m1[1]); ctx.lineTo(m2[0], m2[1]); ctx.stroke();
+    if (b.tipo === "trampa") {
+      ctx.fillStyle = "#fca5a5";
+      for (let k = 0; k < 3; k++) for (let q = 0; q < 2; q++) { const p = P_(b.i + 0.22 + k * 0.28, b.j + 0.3 + q * 0.4, 0); ctx.beginPath(); ctx.moveTo(p[0] - 4, p[1]); ctx.lineTo(p[0] + 4, p[1]); ctx.lineTo(p[0], p[1] - 11); ctx.closePath(); ctx.fill(); }
+    }
+    if (b.etq) {
+      const p = P_(b.i + 0.5, b.j, z); p[1] += hh / 2 + 1;
+      ctx.fillStyle = b.tipo === "trampa" ? "#fecaca" : "#ffffff"; ctx.font = `800 ${Math.round(Math.min(24, hh * 0.9))}px ui-monospace,Menlo,monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(b.etq, p[0], p[1]);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // héroe
+  const heroe = { i: 0, j: 0, z: 0, a: 1, sq: 0, mira: 1, vivo: true, feliz: 0 };
+  function dibujarHeroe() {
+    if (heroe.a <= 0) return;
+    const [x, y] = P_(heroe.i + 0.5, heroe.j + 0.45, heroe.z);
+    const w = TW * 0.42, h = TW * 0.58 * (1 - heroe.sq * 0.25), bob = heroe.vivo ? Math.sin(S.t * 6) * 1.2 : 0;
+    ctx.globalAlpha = heroe.a;
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(x, P_(heroe.i + 0.5, heroe.j + 0.45, 0)[1] + 2, w * 0.55, w * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = S.t - (heroe.golpe || -9) < 0.45 ? "#b91c1c" : "#0b0b10"; rr(x - w / 2, y - h + bob, w, h, w * 0.42); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.08)"; rr(x - w / 2 + 3, y - h + bob + 3, w * 0.35, h * 0.5, w * 0.2); ctx.fill();
+    const ey = y - h * 0.68 + bob, ex = x + heroe.mira * w * 0.06;
+    if (heroe.vivo) {
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.ellipse(ex - w * 0.17, ey, w * 0.11, w * (heroe.feliz ? 0.06 : 0.14), 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(ex + w * 0.17, ey, w * 0.11, w * (heroe.feliz ? 0.06 : 0.14), 0, 0, Math.PI * 2); ctx.fill();
+      if (!heroe.feliz) { ctx.fillStyle = "#0b0b10"; ctx.beginPath(); ctx.arc(ex - w * 0.15 + heroe.mira * 2, ey + 1, w * 0.05, 0, 7); ctx.arc(ex + w * 0.19 + heroe.mira * 2, ey + 1, w * 0.05, 0, 7); ctx.fill(); }
+    } else {
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+      for (const s of [-1, 1]) { const cx = ex + s * w * 0.17; ctx.beginPath(); ctx.moveTo(cx - 4, ey - 4); ctx.lineTo(cx + 4, ey + 4); ctx.moveTo(cx + 4, ey - 4); ctx.lineTo(cx - 4, ey + 4); ctx.stroke(); }
+    }
+    ctx.fillStyle = "#0b0b10"; ctx.fillRect(x - w * 0.28, y - 3 + bob, w * 0.18, 5); ctx.fillRect(x + w * 0.1, y - 3 + bob, w * 0.18, 5);
+    ctx.globalAlpha = 1;
+  }
+  // virus (enemigo normal o jefe)
+  function dibVirus(x, y, r, col, op) {
+    op = op || {};
+    ctx.save(); ctx.translate(x, y);
+    const n2 = op.jefe ? 12 : 8, rot = S.t * (op.jefe ? 0.35 : 0.8);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = r * 0.17; ctx.lineCap = "round";
+    for (let k = 0; k < n2; k++) { const a = rot + (k / n2) * Math.PI * 2, c = Math.cos(a), s2 = Math.sin(a); ctx.beginPath(); ctx.moveTo(c * r * 0.9, s2 * r * 0.9); ctx.lineTo(c * r * 1.38, s2 * r * 1.38); ctx.stroke(); ctx.beginPath(); ctx.arc(c * r * 1.42, s2 * r * 1.42, r * 0.16, 0, 7); ctx.fill(); }
+    if (op.jefe) { ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.moveTo(-r * 0.6, -r * 0.65); ctx.lineTo(-r * 0.95, -r * 1.45); ctx.lineTo(-r * 0.2, -r * 0.9); ctx.closePath(); ctx.moveTo(r * 0.6, -r * 0.65); ctx.lineTo(r * 0.95, -r * 1.45); ctx.lineTo(r * 0.2, -r * 0.9); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = op.flash ? "#ffffff" : col; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.35, r * 0.35, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#0b0b10"; ctx.lineWidth = r * 0.12;
+    ctx.beginPath(); ctx.moveTo(-r * 0.58, -r * 0.36); ctx.lineTo(-r * 0.16, -r * 0.14); ctx.moveTo(r * 0.58, -r * 0.36); ctx.lineTo(r * 0.16, -r * 0.14); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-r * 0.32, r * 0.04, r * 0.2, 0, 7); ctx.arc(r * 0.32, r * 0.04, r * 0.2, 0, 7); ctx.fill();
+    ctx.fillStyle = "#0b0b10"; ctx.beginPath(); ctx.arc(-r * 0.37, r * 0.07, r * 0.1, 0, 7); ctx.arc(r * 0.27, r * 0.07, r * 0.1, 0, 7); ctx.fill();
+    if (op.rie || op.jefe) {
+      ctx.fillStyle = "#0b0b10"; ctx.beginPath(); ctx.moveTo(-r * 0.45, r * 0.38); ctx.quadraticCurveTo(0, r * (op.rie ? 0.95 : 0.7), r * 0.45, r * 0.38); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fff"; for (let k = 0; k < 4; k++) { const xx = -r * 0.34 + k * r * 0.22; ctx.beginPath(); ctx.moveTo(xx, r * 0.4); ctx.lineTo(xx + r * 0.1, r * 0.4); ctx.lineTo(xx + r * 0.05, r * 0.55); ctx.closePath(); ctx.fill(); }
+    } else { ctx.strokeStyle = "#0b0b10"; ctx.lineWidth = r * 0.1; ctx.beginPath(); ctx.moveTo(-r * 0.3, r * 0.5); ctx.quadraticCurveTo(0, r * 0.3, r * 0.3, r * 0.5); ctx.stroke(); }
+    ctx.restore();
+  }
+  function disparar(x0, y0, x1, y1, dur, colr, txt) { S.proy = { x0, y0, x1, y1, t0: S.t, dur, col: colr, txt }; sfx("disparo"); }
+  function dibProy() {
+    const p = S.proy; if (!p) return;
+    const k = (S.t - p.t0) / p.dur; if (k > 1) { S.proy = null; return; }
+    const x = p.x0 + (p.x1 - p.x0) * k, y = p.y0 + (p.y1 - p.y0) * k - Math.sin(k * Math.PI) * 40;
+    ctx.save(); ctx.shadowColor = p.col; ctx.shadowBlur = 24; ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.fill();
+    ctx.shadowBlur = 0; ctx.fillStyle = "#0b1020"; ctx.font = "900 15px ui-monospace,Menlo,monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(p.txt || "{ }", x, y + 1);
+    ctx.restore();
+  }
+  function dibEnemigo() {
+    if (!enemigo || !enemigo.vivo) return;
+    const ri = enemigo.rie && S.t - enemigo.rie < 1.6;
+    const yy = enemigo.y + Math.sin(S.t * 2.5) * 5 - (ri ? Math.abs(Math.sin((S.t - enemigo.rie) * 14)) * 8 : 0);
+    dibVirus(enemigo.x, yy, 22, colE, { rie: ri });
+    if (ri) { ctx.fillStyle = "#fff"; ctx.font = "900 18px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText("¡JA, JA!", enemigo.x - 6, yy - 34); }
+  }
+  // partículas
+  function chispas(x, y, colr, n, fuerza, grav) {
+    for (let k = 0; k < n; k++) { const a = Math.random() * Math.PI * 2, v = fuerza * (0.4 + Math.random()); S.part.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - fuerza * 0.6, c: colr[k % colr.length], v: 1, g: grav == null ? 500 : grav, r: 2 + Math.random() * 3 }); }
+  }
+  function confeti() { const [x, y] = P_(heroe.i + 0.5, heroe.j + 0.5, heroe.z + TW * 0.6); chispas(x, y, ["#4ade80", "#fbbf24", "#38bdf8", "#f472b6", "#ffffff"], 70, 260, 380); }
+  function explosion(x, y) { chispas(x, y, ["#f97316", "#fbbf24", "#ef4444", "#fde68a"], 80, 280, 300); S.sacudir = 0.5; }
+  function rayo(x, y) { S.rayo = { x, y, t: 0.5 }; chispas(x, y, ["#e9d5ff", "#a78bfa", "#ffffff"], 40, 200); S.sacudir = 0.4; }
+  function posHeroe(z) { return P_(heroe.i + 0.5, heroe.j + 0.45, heroe.z + (z || 0)); }
+
+  // ---------- plan de animación: fotogramas del héroe y eventos
+  // claves: {t,i,j,z,salto}; eventos: {t, f: función}
+  function planNuevo() { return { k: [{ t: 0, i: heroe.i, j: heroe.j, z: 0 }], ev: [], dur: 0 }; }
+  function caminar(pl, i, j, vel, salto) {
+    const u = pl.k[pl.k.length - 1];
+    const d = Math.hypot(i - u.i, j - u.j);
+    const t = u.t + Math.max(0.15, d / (vel || 3.2));
+    pl.k.push({ t, i, j, z: 0, salto: salto ? 0.45 * TW : 0 });
+    if (salto) evento(pl, u.t + 0.02, () => sfx("salto"));
+    pl.dur = Math.max(pl.dur, t); return t;
+  }
+  function saltos(pl, casillas, vel) { for (const [i, j] of casillas) caminar(pl, i, j, vel || 2.6, true); return pl.dur; }
+  function esperar(pl, s) { const u = pl.k[pl.k.length - 1]; pl.k.push(Object.assign({}, u, { t: u.t + s, salto: 0 })); pl.dur = Math.max(pl.dur, u.t + s); return pl.dur; }
+  function caer(pl) { const u = pl.k[pl.k.length - 1]; pl.k.push({ t: u.t + 0.9, i: u.i, j: u.j, z: -260, cae: 1 }); pl.dur = u.t + 0.9; return pl.dur; }
+  function evento(pl, t, f) { pl.ev.push({ t, f, hecho: false }); pl.dur = Math.max(pl.dur, t); }
+  function muere(pl, t, como) {
+    if (enemigo) evento(pl, t, () => { enemigo.rie = S.t; sfx("risa"); });
+    evento(pl, t, () => {
+      sfx(como === "rayo" ? "rayo" : como === "cae" ? "caer" : como === "pinchos" ? "pinchos" : "explosion"); sfx("muerte");
+      heroe.vivo = false; const [x, y] = posHeroe(TW * 0.3);
+      if (como === "rayo") rayo(x, y); else if (como === "fuego" || como === "explota") explosion(x, y); else if (como === "pinchos") chispas(x, y, ["#ef4444", "#fca5a5"], 30, 160);
+    });
+    evento(pl, t + 0.9, () => (heroe.a = 0.5));
+  }
+  function gana(pl, t) {
+    if (enemigo) {
+      evento(pl, t, () => { const [x, y] = posHeroe(TW * 0.45); disparar(x, y, enemigo.x, enemigo.y, 0.38, "#38bdf8"); });
+      evento(pl, t + 0.38, () => { sfx("explosion"); enemigo.vivo = false; chispas(enemigo.x, enemigo.y, [colE, "#ffffff", "#fde68a"], 55, 250, 300); S.sacudir = 0.25; });
+      t += 0.5;
+    }
+    evento(pl, t, () => { heroe.feliz = 1; confeti(); sfx("victoria"); }); evento(pl, t + 0.05, () => {}); pl.k.push({ t: t + 0.25, i: pl.k[pl.k.length - 1].i, j: pl.k[pl.k.length - 1].j, z: TW * 0.5 }, { t: t + 0.5, i: pl.k[pl.k.length - 1].i, j: pl.k[pl.k.length - 1].j, z: 0 }); pl.dur = Math.max(pl.dur, t + 1.2); }
+  function dice(pl, t, txt) { evento(pl, t, () => globo(txt)); }
+
+  // ---------- capas propias de cada tipo de escena
+  let extra = () => {}, extraFrente = () => {}, armar = null;
+  const TIPOS = {
+    // N puertas en la fila de atrás; el héroe camina a la elegida
+    puertas() {
+      const ps = e.puertas, nn = ps.length;
+      encuadre(nn + 2.4, 2, 360);
+      for (let i = 0; i < nn + 2; i++) { baldosa(i, 0); if (i >= 1 && i <= nn) baldosa(i, 1); }
+      heroe.i = 0;
+      const est = ps.map(() => ({ abre: 0, modo: "" }));
+      const escalona = ps.some((t) => t.length > 4) && nn > 1;
+      extra = () => {
+        ps.forEach((txt, k) => {
+          const i = k + 1, a = P_(i + 0.12, 1.85, 0), b = P_(i + 0.88, 1.85, 0), h = TW * 1.25, s = est[k];
+          ctx.fillStyle = mezcla(col, "#000", 0.6); ctx.fillRect(a[0] - 4, a[1] - h - 4, b[0] - a[0] + 8, h + 4);
+          const glow = s.modo === "bien" ? "#bbf7d0" : s.modo === "mal" ? "#fb923c" : "#fdba74";
+          ctx.fillStyle = s.abre > 0 ? glow : "#f59e0b"; ctx.fillRect(a[0], a[1] - h, b[0] - a[0], h);
+          if (s.abre < 1) { ctx.fillStyle = "#b45309"; const hh = h * (1 - s.abre); ctx.fillRect(a[0], a[1] - h, b[0] - a[0], hh); ctx.fillStyle = "#fcd34d"; for (let y = a[1] - h + 5; y < a[1] - h + hh; y += 7) ctx.fillRect(a[0] + 3, y, b[0] - a[0] - 6, 2); }
+          if (s.modo === "mal" && s.abre >= 1) { ctx.fillStyle = "#ef4444"; ctx.globalAlpha = 0.5 + 0.3 * Math.sin(S.t * 20); ctx.fillRect(a[0], a[1] - h, b[0] - a[0], h); ctx.globalAlpha = 1; }
+          const fs = Math.max(12, Math.min(22, (TW * (ps.some((t) => t.length > 4) ? 2.1 : 1.25)) / (txt.length * 0.62)));
+          ctx.font = `800 ${fs}px ui-monospace,Menlo,monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          const lw = ctx.measureText(txt).width + 12;
+          ctx.fillStyle = "#0b1020"; const sube = escalona && k % 2 === 1 ? fs + 18 : 0;
+          if (sube) { ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo((a[0] + b[0]) / 2, a[1] - h - 4); ctx.lineTo((a[0] + b[0]) / 2, a[1] - h - sube - 8); ctx.stroke(); }
+          rr((a[0] + b[0]) / 2 - lw / 2, a[1] - h - fs - 20 - sube, lw, fs + 12, 6); ctx.fill();
+          ctx.fillStyle = s.modo === "bien" ? "#4ade80" : "#fff";
+          ctx.fillText(txt, (a[0] + b[0]) / 2, a[1] - h - fs / 2 - 14 - sube);
+        });
+      };
+      armar = (o, pl) => {
+        const p = o.r.p;
+        if (p == null || p < 0 || p >= nn) {
+          caminar(pl, nn + 1, 0); const t = caminar(pl, nn + 2, 0); dice(pl, t - 0.3, o.r.dice || "No existe esa puerta...");
+          caer(pl); muere(pl, t + 0.4, "cae"); return;
+        }
+        const t1 = caminar(pl, p + 1, 0);
+        evento(pl, t1, () => { est[p].modo = o.ok ? "bien" : "mal"; sfx("puerta"); });
+        for (let k = 0; k <= 10; k++) evento(pl, t1 + k * 0.05, () => (est[p].abre = Math.min(1, est[p].abre + 0.1)));
+        const t2 = caminar(pl, p + 1, 1, 2);
+        if (o.ok) gana(pl, t2 + 0.1); else muere(pl, t2 + 0.1, "fuego");
+        if (o.r.dice) dice(pl, t1 - 0.2, o.r.dice);
+      };
+    },
+    // una caja (variable) que recibe un valor
+    caja() {
+      encuadre(5, 1, 380);
+      for (let i = 0; i < 5; i++) baldosa(i, 0);
+      heroe.i = 0;
+      const st = { v: "", vuela: -1, ok: null, guarda: "" };
+      extra = () => {
+        const [x, y] = P_(3.4, 0.5, 0), w = TW * 1.45, h = TW * 1.15;
+        const sh = st.ok === false ? Math.sin(S.t * 50) * 3 : 0;
+        ctx.fillStyle = st.ok === true ? "#166534" : st.ok === false ? "#7f1d1d" : mezcla(col, "#1e293b", 0.5);
+        rr(x - w / 2 + sh, y - h, w, h, 10); ctx.fill();
+        ctx.strokeStyle = st.ok === true ? "#4ade80" : st.ok === false ? "#f43f5e" : hexA("#ffffff", 0.3); ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = "#0b1020"; ctx.font = "800 24px ui-monospace,Menlo,monospace"; const lw2 = Math.max(w + 20, ctx.measureText(e.etq + " : " + e.tipoDato).width + 30); rr(x - lw2 / 2, y - h - 54, lw2, 42, 9); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(e.etq + " : " + e.tipoDato, x, y - h - 33);
+        ctx.fillStyle = "#fde68a"; ctx.font = "800 36px ui-monospace,Menlo,monospace";
+        ctx.fillText(st.guarda, x + sh, y - h / 2);
+        if (st.vuela >= 0) {
+          const k = ease(st.vuela), [x0, y0] = P_(1.0, 0.5, TW * 0.9);
+          const xx = x0 + (x - x0) * k, yy = y0 + (y - h / 2 - y0) * k - Math.sin(k * Math.PI) * 70;
+          ctx.font = "800 26px ui-monospace,Menlo,monospace"; const tw = ctx.measureText(st.v).width + 22;
+          ctx.fillStyle = "#fbbf24"; rr(xx - tw / 2, yy - 21, tw, 42, 9); ctx.fill();
+          ctx.fillStyle = "#111"; ctx.fillText(st.v, xx, yy);
+        }
+      };
+      armar = (o, pl) => {
+        st.v = o.r.v;
+        const t0 = 0.3;
+        for (let k = 0; k <= 20; k++) evento(pl, t0 + k * 0.045, () => (st.vuela = k / 20));
+        evento(pl, t0 + 0.95, () => { st.vuela = -1; st.guarda = o.r.guarda != null ? o.r.guarda : (o.ok ? o.r.v : "?"); st.ok = !!o.ok; });
+        if (o.r.dice) dice(pl, t0 + 1.0, o.r.dice);
+        esperar(pl, 1.3);
+        if (o.ok) { const t = caminar(pl, 1.6, 0); gana(pl, t); }
+        else { evento(pl, 1.6, () => { const [x, y] = posHeroe(TW * 0.3); rayo(x, y); }); muere(pl, 1.6, "rayo"); esperar(pl, 1.2); }
+      };
+    },
+    // pantalla: compara la salida con la esperada
+    pantalla() {
+      encuadre(7, 1, 400);
+      for (let i = 0; i < 7; i++) baldosa(i, 0);
+      heroe.i = 3;
+      const st = { n: 0, ok: null, sal: [], err: "" };
+      extra = () => {
+        const x = 24, y = 12, w = W - 48, h = 262;
+        ctx.fillStyle = "#020617"; rr(x, y, w, h, 14); ctx.fill(); ctx.strokeStyle = st.ok === true ? "#4ade80" : st.ok === false ? "#f43f5e" : "#334155"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.font = "700 19px system-ui,sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+        ctx.fillStyle = "#94a3b8"; ctx.fillText(e.entrada ? "ENTRADA: " + e.entrada : "", x + 18, y + 12);
+        const y1 = y + (e.entrada ? 46 : 16);
+        ctx.fillText("ESPERADA", x + 18, y1); ctx.fillText("TU SALIDA", x + w / 2 + 12, y1);
+        ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + w / 2, y1); ctx.lineTo(x + w / 2, y + h - 12); ctx.stroke();
+        const fsz = Math.min(30, Math.floor((w / 2 - 30) / (Math.max(8, ...e.esp.map((l) => l.length), ...(st.sal || []).map((l) => l.length)) * 0.62)));
+        ctx.font = `700 ${fsz}px ui-monospace,Menlo,monospace`;
+        e.esp.forEach((l, k) => { ctx.fillStyle = "#4ade80"; ctx.fillText(l, x + 18, y1 + 36 + k * (fsz + 12)); });
+        if (st.err) { ctx.fillStyle = "#f87171"; ctx.font = "700 19px ui-monospace,Menlo,monospace"; envolver(st.err.slice(0, st.n), x + w / 2 + 12, y1 + 36, w / 2 - 28, 26); return; }
+        let quedan = st.n;
+        st.sal.forEach((l, k) => {
+          const vis = l.slice(0, Math.max(0, quedan)); quedan -= l.length + 1;
+          let xx = x + w / 2 + 12; const esp = e.esp[k] || "";
+          for (let c = 0; c < vis.length; c++) { ctx.fillStyle = vis[c] === esp[c] ? "#e2e8f0" : "#f87171"; ctx.fillText(vis[c], xx, y1 + 36 + k * (fsz + 12)); xx += ctx.measureText(vis[c]).width; }
+          if (st.ok === false && vis.length < esp.length && quedan < 0 && vis.length === l.length) { ctx.fillStyle = "#f87171"; ctx.fillRect(xx + 2, y1 + 36 + k * (fsz + 12), 4, fsz); }
+        });
+      };
+      function envolver(t, x, y, w, lh) { const ps = t.split(" "); let l = "", yy = y; for (const p of ps) { if (ctx.measureText(l + p).width > w) { ctx.fillText(l, x, yy); l = ""; yy += lh; } l += p + " "; } ctx.fillText(l, x, yy); }
+      armar = (o, pl) => {
+        st.sal = o.r.sal || []; st.err = o.r.err || "";
+        const total = st.err ? st.err.length : st.sal.join("\n").length;
+        const vel = Math.max(25, total / 1.4);
+        const pasos = Math.ceil(total / vel / 0.04);
+        for (let k = 0; k <= pasos; k++) evento(pl, 0.3 + k * 0.04, () => (st.n = Math.min(total, Math.round((k / pasos) * total))));
+        const tf = 0.4 + pasos * 0.04;
+        evento(pl, tf, () => (st.ok = !!o.ok));
+        if (o.r.dice) dice(pl, tf, o.r.dice);
+        esperar(pl, tf + 0.2);
+        if (o.ok) gana(pl, tf + 0.3); else { evento(pl, tf + 0.5, () => { const [x, y] = posHeroe(TW * 0.3); rayo(x, y); }); muere(pl, tf + 0.5, "rayo"); esperar(pl, 1.2); }
+      };
+    },
+    // puente: la cuenta decide cuánto mide
+    puente() {
+      const G = 5; encuadre(G + 4, 1, 320);
+      for (let i = 0; i < G + 4; i++) if (i < 2 || i >= G + 2) baldosa(i, 0);
+      heroe.i = 0;
+      const st = { largo: 0, txt: "", roto: false };
+      extra = () => {
+        const a = P_(2, 0, 0), q = P_(2, 1, 0);
+        // letrero de lo que hace falta
+        const m1 = P_(2, 1.4, 0), m2 = P_(G + 2, 1.4, 0);
+        ctx.strokeStyle = "#fbbf24"; ctx.setLineDash([5, 5]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(m1[0], m1[1] - 60); ctx.lineTo(m2[0], m2[1] - 60); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "#fbbf24"; ctx.font = "800 24px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+        ctx.fillText("hacen falta " + e.falta, (m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2 - 68);
+        if (st.largo > 0) {
+          const L = Math.min(st.largo, G + 1.5);
+          const b1 = P_(2, 0.15, 0), b2 = P_(2 + L, 0.15, 0), b3 = P_(2 + L, 0.85, 0), b4 = P_(2, 0.85, 0);
+          ctx.save(); if (st.roto) { ctx.translate(0, Math.min(200, (S.t - st.roto) * 300)); ctx.globalAlpha = Math.max(0, 1 - (S.t - st.roto)); }
+          ctx.fillStyle = "#92400e"; ctx.beginPath(); ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b2[0], b2[1]); ctx.lineTo(b3[0], b3[1]); ctx.lineTo(b4[0], b4[1]); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.5; for (let k = 0; k < L; k += 0.25) { const u = P_(2 + k, 0.15, 0), v = P_(2 + k, 0.85, 0); ctx.beginPath(); ctx.moveTo(u[0], u[1]); ctx.lineTo(v[0], v[1]); ctx.stroke(); }
+          ctx.fillStyle = "#fff"; ctx.font = "800 22px ui-monospace,Menlo,monospace"; ctx.textBaseline = "top"; const mm = P_(2 + L / 2, 0, 0); ctx.fillText("puente: " + st.txt, mm[0], mm[1] + 16);
+          ctx.restore();
+        }
+      };
+      armar = (o, pl) => {
+        const v = o.r.v; st.txt = o.r.txt != null ? o.r.txt : String(v);
+        const L = isFinite(v) && v > 0 ? (v / e.mide) * G : 0;
+        for (let k = 0; k <= 16; k++) evento(pl, 0.2 + k * 0.05, () => (st.largo = (L * k) / 16));
+        esperar(pl, 1.1);
+        if (o.r.dice) dice(pl, 1.1, o.r.dice);
+        if (o.ok) { caminar(pl, G + 2, 0, 3); const t = caminar(pl, G + 3, 0, 3); gana(pl, t); return; }
+        if (L > G + 0.01) { const t = caminar(pl, 2 + G / 2, 0, 3); evento(pl, t, () => (st.roto = S.t)); caer(pl); muere(pl, t + 0.4, "cae"); return; }
+        const t = caminar(pl, 1.6 + L, 0, 3); const t2 = caminar(pl, 2.2 + L, 0, 3); caer(pl); muere(pl, t2 + 0.4, "cae");
+      };
+    },
+    // reloj: tiempo límite del juez
+    reloj() {
+      encuadre(7, 1, 395);
+      for (let i = 0; i < 7; i++) baldosa(i, 0);
+      heroe.i = 1;
+      const st = { f: 0, ok: null };
+      extra = () => {
+        const x = 50, y = 34, w = W - 100;
+        ctx.fillStyle = "#020617"; rr(x - 20, y - 20, w + 40, 224, 14); ctx.fill();
+        ctx.fillStyle = "#94a3b8"; ctx.font = "700 20px system-ui,sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+        ctx.fillText("LÍMITE DEL JUEZ: " + (e.limite || "1 segundo"), x, y);
+        ctx.fillStyle = "#1e293b"; rr(x, y + 34, w, 40, 12); ctx.fill();
+        const f = Math.min(1, st.f);
+        ctx.fillStyle = st.f > 1 ? "#ef4444" : st.ok ? "#4ade80" : "#38bdf8"; rr(x, y + 34, Math.max(8, w * f), 40, 12); ctx.fill();
+        ctx.fillStyle = "#e2e8f0"; ctx.font = "700 22px ui-monospace,Menlo,monospace";
+        ctx.fillText(st.txt || "", x, y + 92);
+        if (st.ok === true) { ctx.fillStyle = "#4ade80"; ctx.font = "800 30px system-ui,sans-serif"; ctx.fillText("Aceptado", x, y + 132); }
+        if (st.ok === false) { ctx.fillStyle = "#f87171"; ctx.font = "800 30px system-ui,sans-serif"; ctx.fillText(st.fallo || "Tiempo límite excedido", x, y + 132); }
+      };
+      armar = (o, pl) => {
+        st.txt = o.r.txt || ""; st.fallo = o.r.fallo;
+        const meta = o.r.f;
+        for (let k = 0; k <= 30; k++) evento(pl, 0.3 + k * 0.06, () => (st.f = (Math.min(meta, 1.25) * k) / 30));
+        const tf = 0.3 + 30 * 0.06;
+        evento(pl, tf, () => (st.ok = !!o.ok));
+        if (o.r.dice) dice(pl, tf, o.r.dice);
+        esperar(pl, tf + 0.1);
+        if (o.ok) { const t = caminar(pl, 5, 0); gana(pl, t); }
+        else { evento(pl, tf + 0.2, () => { const [x, y] = posHeroe(TW * 0.3); explosion(x, y); }); muere(pl, tf + 0.2, "explota"); esperar(pl, 1.2); }
+      };
+    },
+    // contador: un número que crece y puede desbordarse
+    contador() {
+      encuadre(7, 1, 395);
+      for (let i = 0; i < 7; i++) baldosa(i, 0);
+      heroe.i = 3;
+      const st = { txt: "0", ok: null, k: 0 };
+      extra = () => {
+        const x = 40, y = 22, w = W - 80, h = 220;
+        ctx.fillStyle = "#020617"; rr(x, y, w, h, 14); ctx.fill(); ctx.strokeStyle = st.ok === false ? "#f43f5e" : st.ok ? "#4ade80" : "#334155"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = "#94a3b8"; ctx.font = "700 20px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+        ctx.fillText(e.titulo || "CONTADOR", x + w / 2, y + 16);
+        ctx.font = "800 54px ui-monospace,Menlo,monospace"; ctx.fillStyle = st.ok === false ? "#f87171" : "#fde68a"; ctx.textBaseline = "middle";
+        const jit = st.ok === false ? (Math.random() - 0.5) * 6 : 0;
+        ctx.fillText(st.txt, x + w / 2 + jit, y + 106);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "600 19px system-ui,sans-serif"; ctx.fillText(e.nota || "", x + w / 2, y + 180);
+      };
+      armar = (o, pl) => {
+        const fin = o.r.txt, pasos = 24;
+        const num = parseFloat(String(fin).replace(/,/g, "")) || 0;
+        for (let k = 0; k <= pasos; k++) evento(pl, 0.3 + k * 0.05, () => {
+          if (k === pasos) { st.txt = fin; return; }
+          const v = o.r.sube ? Math.round((o.r.sube * k) / pasos) : Math.round((num * k) / pasos);
+          st.txt = v.toLocaleString("en-US");
+        });
+        const tf = 0.3 + pasos * 0.05;
+        evento(pl, tf, () => (st.ok = !!o.ok));
+        if (o.r.dice) dice(pl, tf, o.r.dice);
+        esperar(pl, tf + 0.1);
+        if (o.ok) gana(pl, tf + 0.2); else { evento(pl, tf + 0.3, () => { const [x, y] = posHeroe(TW * 0.3); explosion(x, y); }); muere(pl, tf + 0.3, "explota"); esperar(pl, 1.2); }
+      };
+    },
+    // camino de casillas numeradas con trampas, gemas y meta
+    camino() {
+      const nn = e.n, ini = e.ini == null ? -1 : e.ini;
+      encuadre(nn + 1.3, 1, 330);
+      const off = 1; // casilla de salida a la izquierda
+      baldosa(0, 0, "", "");
+      const marcas = e.marcas || {};
+      for (let k = 0; k < nn; k++) baldosa(k + off, 0, marcas[k] === "trampa" ? "trampa" : marcas[k] === "meta" ? "meta" : "", e.etq ? e.etq[k] : k);
+      heroe.i = ini < 0 ? 0 : ini + off;
+      const gemas = {}; Object.keys(marcas).forEach((k) => { if (marcas[k] === "gema") gemas[k] = 1; });
+      extra = () => {
+        Object.keys(gemas).forEach((k) => {
+          if (!gemas[k]) return;
+          const [x, y] = P_(+k + off + 0.5, 0.5, TW * 0.75 + Math.sin(S.t * 3 + +k) * 4);
+          const gs = Math.max(10, TW * 0.22); ctx.fillStyle = "#4ade80"; ctx.beginPath(); ctx.moveTo(x, y - gs * 1.3); ctx.lineTo(x + gs, y); ctx.lineTo(x, y + gs * 1.3); ctx.lineTo(x - gs, y); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = "#bbf7d0"; ctx.lineWidth = 1.5; ctx.stroke();
+        });
+        if (S.bucle) { ctx.fillStyle = "#f87171"; ctx.font = "800 26px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(S.bucle, W / 2, 40); }
+      };
+      armar = (o, pl) => {
+        const ps = o.r.pasos || [];
+        let t = 0.2;
+        for (const k of ps) {
+          if (k < 0 || k >= nn) { t = caminar(pl, k + off, 0, 2.6, true); caer(pl); muere(pl, t + 0.4, "cae"); if (o.r.dice) dice(pl, t, o.r.dice); return; }
+          t = caminar(pl, k + off, 0, 2.6, true);
+          const kk = k;
+          evento(pl, t, () => { if (gemas[kk]) { gemas[kk] = 0; const [x, y] = P_(kk + off + 0.5, 0.5, TW * 0.75); chispas(x, y, ["#4ade80", "#bbf7d0"], 14, 120); } });
+          if (marcas[k] === "trampa") { if (o.r.dice) dice(pl, t, o.r.dice); muere(pl, t, "pinchos"); esperar(pl, 1.1); return; }
+        }
+        if (o.r.fin === "infinito") {
+          for (let k = 0; k < 6; k++) { const u = pl.k[pl.k.length - 1]; pl.k.push({ t: u.t + 0.25, i: u.i, j: 0, z: TW * 0.35 }, { t: u.t + 0.5, i: u.i, j: 0, z: 0 }); pl.dur = u.t + 0.5; }
+          evento(pl, t + 0.3, () => (S.bucle = "Ciclo infinito: el programa nunca termina"));
+          if (o.r.dice) dice(pl, t + 0.3, o.r.dice);
+          muere(pl, pl.dur, "explota"); evento(pl, pl.dur, () => { const [x, y] = posHeroe(TW * 0.3); explosion(x, y); }); esperar(pl, 1.1); return;
+        }
+        if (o.r.dice) dice(pl, t, o.r.dice);
+        if (o.ok) gana(pl, t + 0.1); else { muere(pl, t + 0.2, "rayo"); evento(pl, t + 0.2, () => { const [x, y] = posHeroe(TW * 0.3); rayo(x, y); }); esperar(pl, 1.2); }
+      };
+    },
+    // rejilla (matriz / laberinto)
+    rejilla() {
+      const F = e.f, Cc = e.c;
+      encuadre(Cc + 2, F, 350);
+      const muros = new Set((e.muros || []).map(([r, c]) => r + "," + c));
+      const tr = new Set((e.trampas || []).map(([r, c]) => r + "," + c));
+      const mt = e.meta ? e.meta[0] + "," + e.meta[1] : "";
+      // fila 0 = arriba (al fondo). Convertimos: j = F-1-fila
+      for (let r = F - 1; r >= 0; r--) for (let c = 0; c < Cc; c++) {
+        const k = r + "," + c;
+        baldosa(c + 1, F - 1 - r, muros.has(k) ? "muro" : tr.has(k) ? "trampa" : k === mt ? "meta" : "", e.etq ? e.etq[r][c] : "");
+      }
+      heroe.i = e.ini[1] + 1; heroe.j = F - 1 - e.ini[0];
+      extra = () => {
+        if (e.texto) { ctx.fillStyle = "#e2e8f0"; ctx.font = "700 15px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(e.texto, W / 2, 16); }
+        ctx.fillStyle = "#cbd5e1"; ctx.font = "700 17px ui-monospace,Menlo,monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        for (let c = 0; c < Cc; c++) { const p = P_(c + 1.5, -0.1, 0); ctx.fillText("col " + c, p[0], p[1] + TW * 0.32 + 14); }
+        for (let r = 0; r < F; r++) { const p = P_(0.45, F - 1 - r + 0.5, 0); ctx.fillText("fila " + r, p[0] - 8, p[1]); }
+      };
+      armar = (o, pl) => {
+        let t = 0.2;
+        for (const [r, c] of o.r.ruta || []) {
+          const fuera = r < 0 || r >= F || c < 0 || c >= Cc;
+          t = caminar(pl, c + 1, F - 1 - r, 2.6, true);
+          if (fuera) { caer(pl); muere(pl, t + 0.4, "cae"); if (o.r.dice) dice(pl, t, o.r.dice); return; }
+          const k = r + "," + c;
+          if (muros.has(k)) { if (o.r.dice) dice(pl, t, o.r.dice); muere(pl, t, "explota"); evento(pl, t, () => { const [x, y] = posHeroe(TW * 0.3); explosion(x, y); }); esperar(pl, 1.1); return; }
+          if (tr.has(k)) { if (o.r.dice) dice(pl, t, o.r.dice); muere(pl, t, "pinchos"); esperar(pl, 1.1); return; }
+        }
+        if (o.r.dice) dice(pl, t, o.r.dice);
+        if (o.ok) gana(pl, t + 0.1); else { muere(pl, t + 0.2, "rayo"); evento(pl, t + 0.2, () => { const [x, y] = posHeroe(TW * 0.3); rayo(x, y); }); esperar(pl, 1.2); }
+      };
+    },
+  };
+  let golpeFn = null;
+  TIPOS.jefe = () => {
+    encuadre(7, 1, 395);
+    for (let i = 0; i < 7; i++) baldosa(i, 0);
+    heroe.i = 0.6;
+    const mx = n.rondas.length;
+    const B = { hp: mx, vis: mx, flash: 0, muerto: false, rie: 0 };
+    const [bx, by] = P_(5.2, 0.5, 0); B.x = bx; B.y = by - 135;
+    S.vidas = 3;
+    function corazon(x, y, s, lleno) {
+      ctx.beginPath(); ctx.moveTo(x, y + s * 0.3);
+      ctx.bezierCurveTo(x, y, x - s * 0.5, y, x - s * 0.5, y + s * 0.3); ctx.bezierCurveTo(x - s * 0.5, y + s * 0.6, x, y + s * 0.8, x, y + s);
+      ctx.bezierCurveTo(x, y + s * 0.8, x + s * 0.5, y + s * 0.6, x + s * 0.5, y + s * 0.3); ctx.bezierCurveTo(x + s * 0.5, y, x, y, x, y + s * 0.3);
+      if (lleno) { ctx.fillStyle = "#f43f5e"; ctx.fill(); } else { ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 2.5; ctx.stroke(); }
+    }
+    extra = () => {
+      for (let k = 0; k < 3; k++) corazon(36 + k * 42, 20, 30, k < S.vidas);
+      B.vis += (B.hp - B.vis) * 0.12;
+      ctx.fillStyle = "#fff"; ctx.font = "900 20px system-ui,sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "top";
+      ctx.fillText(n.t, W - 24, 14);
+      ctx.fillStyle = "#1e293b"; rr(W - 300, 44, 276, 18, 9); ctx.fill();
+      ctx.fillStyle = "#f43f5e"; rr(W - 300, 44, Math.max(0, 276 * (B.vis / mx)), 18, 9); ctx.fill();
+      if (!B.muerto) {
+        const ri = B.rie && S.t - B.rie < 1.2;
+        dibVirus(B.x + (B.flash > S.t ? (Math.random() - 0.5) * 10 : 0), B.y + Math.sin(S.t * 1.8) * 8, 58, colE, { jefe: true, flash: B.flash > S.t, rie: ri });
+      }
+    };
+    golpeFn = (ok, cb) => {
+      const pl = planNuevo();
+      if (ok) {
+        const t1 = caminar(pl, 2.0, 0, 5);
+        evento(pl, t1, () => { const [x, y] = posHeroe(TW * 0.45); disparar(x, y, B.x, B.y, 0.4, "#38bdf8"); });
+        evento(pl, t1 + 0.4, () => { B.flash = S.t + 0.45; B.hp--; sfx("golpeJefe"); chispas(B.x, B.y, ["#ffffff", colE, "#fde68a"], 40, 220); S.sacudir = 0.35; });
+        if (B.hp - 1 <= 0) {
+          evento(pl, t1 + 0.8, () => { B.muerto = true; sfx("jefeMuere"); chispas(B.x, B.y, [colE, "#ffffff", "#fde68a", "#f97316"], 160, 380, 260); S.sacudir = 0.8; });
+          gana(pl, t1 + 1.1);
+        } else { esperar(pl, 0.8); caminar(pl, 0.6, 0, 5); }
+      } else {
+        evento(pl, 0.15, () => { B.rie = S.t; sfx("risa"); });
+        evento(pl, 0.5, () => { const [x, y] = posHeroe(TW * 0.4); disparar(B.x, B.y + 20, x, y, 0.42, "#f43f5e", "x"); });
+        evento(pl, 0.92, () => { heroe.golpe = S.t; S.vidas--; sfx("herido"); const [x, y] = posHeroe(TW * 0.4); chispas(x, y, ["#f43f5e", "#fecaca"], 30, 180); S.sacudir = 0.4; });
+        esperar(pl, 0.9);
+        const u = pl.k[pl.k.length - 1]; pl.k.push({ t: u.t + 0.15, i: u.i - 0.25, j: 0, z: TW * 0.3 }, { t: u.t + 0.35, i: u.i - 0.35, j: 0, z: 0 }); pl.dur = u.t + 0.35;
+        if (S.vidas - 1 <= 0) { evento(pl, 1.0, () => { const [x, y] = posHeroe(TW * 0.3); rayo(x, y); }); muere(pl, 1.0, "rayo"); esperar(pl, 1.0); }
+        else caminar(pl, 0.6, 0, 3);
+      }
+      pl.k.sort((a, b) => a.t - b.t);
+      S.plan = pl; S.pt = 0; S.fin = cb; S.fdur = pl.dur + 0.5;
+    };
+  };
+  TIPOS[e.tipo]();
+
+  function heroeEn(t) {
+    const k = S.plan.k;
+    if (t >= k[k.length - 1].t) { const u = k[k.length - 1]; return [u.i, u.j, u.z, u.cae ? 1 : 0]; }
+    let a = 0; while (k[a + 1].t < t) a++;
+    const p = k[a], q = k[a + 1], f = (t - p.t) / Math.max(1e-6, q.t - p.t);
+    const z = p.z + (q.z - p.z) * f + (q.salto ? Math.sin(f * Math.PI) * q.salto : 0);
+    return [p.i + (q.i - p.i) * f, p.j + (q.j - p.j) * f, z, q.cae ? f : 0];
+  }
+
+  return {
+    golpe(ok, cb) { golpeFn(ok, cb); },
+    correr(o, alTerminar) {
+      const pl = planNuevo();
+      armar(o, pl);
+      pl.k.sort((a, b) => a.t - b.t);
+      S.plan = pl; S.pt = 0; S.fin = alTerminar; S.fdur = pl.dur + 0.7;
+    },
+    paso(dt) {
+      S.t += dt;
+      if (S.sacudir > 0) S.sacudir -= dt;
+      if (S.rayo) S.rayo.t -= dt;
+      for (const p of S.part) { p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.v -= dt * 0.8; }
+      S.part = S.part.filter((p) => p.v > 0);
+      if (S.plan) {
+        S.pt += dt;
+        for (const ev of S.plan.ev) if (!ev.hecho && S.pt >= ev.t) { ev.hecho = true; ev.f(); }
+        const [i, j, z, cae] = heroeEn(S.pt);
+        heroe.mira = i >= heroe.i ? 1 : -1;
+        heroe.i = i; heroe.j = j; heroe.z = z;
+        if (cae) heroe.a = Math.max(0, 1 - cae);
+        if (S.fin && S.pt >= S.fdur) { const f = S.fin; S.fin = null; f(); }
+      }
+    },
+    dibujar() {
+      ctx.save();
+      if (S.sacudir > 0) ctx.translate((Math.random() - 0.5) * 10 * S.sacudir, (Math.random() - 0.5) * 10 * S.sacudir);
+      fondo();
+      extra();
+      dibEnemigo();
+      const orden = baldosas.slice().sort((a, b) => b.j - a.j || a.i - b.i);
+      // baldosas detrás del héroe, héroe, baldosas delante
+      const hj = Math.round(heroe.j);
+      for (const b of orden) if (b.j > hj) dibujarBaldosa(b);
+      for (const b of orden) if (b.j === hj && heroe.z >= -5) dibujarBaldosa(b);
+      if (heroe.z < -5) { dibujarHeroe(); for (const b of orden) if (b.j === hj) dibujarBaldosa(b); }
+      else dibujarHeroe();
+      for (const b of orden) if (b.j < hj) dibujarBaldosa(b);
+      extraFrente();
+      dibProy();
+      if (S.rayo && S.rayo.t > 0) {
+        ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 4; ctx.shadowColor = "#a78bfa"; ctx.shadowBlur = 20; ctx.beginPath();
+        let x = S.rayo.x + (Math.random() - 0.5) * 40, y = 0; ctx.moveTo(x, y);
+        while (y < S.rayo.y) { y += 24; x = S.rayo.x + (Math.random() - 0.5) * 36 * (1 - y / S.rayo.y); ctx.lineTo(x, y); }
+        ctx.stroke(); ctx.shadowBlur = 0;
+      }
+      for (const p of S.part) { ctx.globalAlpha = Math.max(0, p.v); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r); }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    },
+  };
+}
+
+// ------------------------------------------------------------------ botones generales
+$("mapaVolver").onclick = () => { pintarInicio(); ver("inicio"); };
+$("nivVolver").onclick = () => abrirMapa(N.mundo);
+$("btnPista").onclick = () => $("pista").classList.toggle("on");
+document.querySelectorAll(".bMus").forEach((b) => (b.onclick = () => { SON.mus = !SON.mus; guardarSonido(); audioListo(); aplicarVolumen(); }));
+document.querySelectorAll(".bFx").forEach((b) => (b.onclick = () => { SON.fx = !SON.fx; guardarSonido(); audioListo(); aplicarVolumen(); sfx("clic"); }));
+aplicarVolumen();
+$("btnSaltar").onclick = () => { const i = N.mundo.todos.indexOf(N), s = N.mundo.todos[i + 1]; if (s && abierto(s)) abrirNivel(s); };
+$("btnReset").onclick = () => {
+  if (!confirmarReset) { confirmarReset = true; $("btnReset").textContent = "Toca otra vez para borrar todo"; setTimeout(() => { confirmarReset = false; $("btnReset").textContent = "Reiniciar mi progreso"; }, 3000); return; }
+  P = { hechos: {}, muertes: 0, intentos: {}, pos: {}, tiempos: {} }; guardar(); confirmarReset = false; $("btnReset").textContent = "Reiniciar mi progreso"; pintarInicio();
+};
+let confirmarReset = false;
+window.__son = SON; window.__juego = { abrirNivel: (id) => abrirNivel(LISTA[id]), LISTA, elegir: (k) => elegir(opsOrden[k]), ops: () => opsOrden, P: () => P };
+pintarInicio();
+})();
+
+</script>
+</body>
+</html>
