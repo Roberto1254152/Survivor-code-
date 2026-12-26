@@ -84,6 +84,31 @@ h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:4px 2px 6px}
 .op{font-family:var(--mono);font-size:clamp(14px,3.8vw,17px);background:var(--panel);border:2px solid #ffffff1f;border-radius:12px;padding:12px 10px;min-height:52px;white-space:pre-wrap;word-break:break-word}
 .op:active{transform:scale(.98)}
 .op:disabled{opacity:.45}
+.op.bien{border-color:var(--ok);background:#14532d66;opacity:1}
+.op.mal{border-color:var(--bad);background:#7f1d1d55;opacity:1}
+.aviso{display:none;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:8px}
+.aviso.on{display:block}
+.aviso.bien{background:#4ade8018;border:1px solid #4ade8055;color:#bbf7d0}
+.aviso.mal{background:#f43f5e18;border:1px solid #f43f5e55;color:#fecdd3}
+.aviso code,.tarjeta code{font-family:var(--mono);background:#0a0f22;padding:1px 6px;border-radius:6px;white-space:pre-wrap;color:#e0e7ff}
+.mision .multi{display:block;margin-top:5px;color:var(--warn);font-weight:700;font-size:13px}
+.teclado{display:none;gap:8px;margin-bottom:8px;align-items:stretch}
+.teclado textarea{flex:1;min-width:0;font-family:var(--mono);font-size:16px;line-height:1.4;background:#0a0f22;color:var(--ink);border:2px solid #ffffff26;border-radius:12px;padding:12px;resize:vertical;min-height:52px}
+.teclado textarea:focus{outline:none;border-color:var(--c,var(--acc))}
+.teclado button{background:var(--c,var(--acc));color:#fff;font-weight:900;border-radius:12px;padding:0 18px;font-size:16px;text-shadow:0 1px 2px #0006}
+.teclado button:disabled,.teclado textarea:disabled{opacity:.5}
+.jugador{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-6px 2px 14px;color:var(--muted);font-size:14px}
+.jugador b{color:var(--ink)}
+.jugador button{text-decoration:underline;color:var(--muted)}
+.jugador button.pri{text-decoration:none;background:var(--acc);color:#04111d;font-weight:800;border-radius:10px;padding:9px 14px}
+.perfiles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.perfil{background:#ffffff12;border:1px solid #ffffff22;border-radius:10px;padding:10px 14px;font-weight:700}
+.perfil.act{border-color:var(--acc)}
+.sub2{color:var(--muted);font-size:14px;margin:10px 0 6px}
+.nuevoApodo{display:flex;gap:8px}
+.nuevoApodo input{flex:1;min-width:0;font-size:16px;background:#0a0f22;color:var(--ink);border:2px solid #ffffff26;border-radius:12px;padding:10px 12px}
+.nuevoApodo .pri{background:var(--acc);color:#04111d;font-weight:800;border-radius:12px;padding:0 18px}
+.errApodo{color:var(--bad);min-height:1em;margin:6px 0 0;font-size:14px}
 .acciones{display:flex;gap:8px;justify-content:space-between}
 .acciones button{background:#ffffff10;border-radius:10px;padding:9px 12px;font-size:14px;color:var(--muted)}
 .pista{display:none;background:#fbbf2418;border:1px solid #fbbf2455;color:#fde68a;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:8px}
@@ -153,7 +178,8 @@ h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:4px 2px 6px}
 <section id="inicio" class="pant on">
   <div class="marca">Hellium</div>
   <h1>Sobrevive al código</h1>
-  <p class="sub">Completa el código, destruye los virus y vence al jefe de cada unidad. Si te equivocas, tu personaje lo paga.</p>
+  <p class="sub">Completa el código, aplasta a los monstruos y vence al jefe de cada unidad. Si te equivocas, te muerden.</p>
+  <div class="jugador" id="jugador"></div>
   <div class="mundos" id="listaMundos"><p class="sub">Cargando los mundos… Si este mensaje no desaparece, recarga la página.</p></div>
   <div class="pie"><span id="totMuertes"></span><span class="sonido"><button class="bMus" aria-label="Música" title="Música"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/></svg></button><button class="bFx" aria-label="Efectos de sonido" title="Efectos de sonido"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span><button id="btnReset">Reiniciar mi progreso</button></div>
 </section>
@@ -172,7 +198,9 @@ h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:4px 2px 6px}
   <div class="codigo" id="codigo"></div>
   <div class="escena"><canvas id="lienzo" width="1440" height="860"></canvas><div class="globo" id="globo"></div></div>
   <div class="pista" id="pista"></div>
+  <div class="aviso" id="aviso"></div>
   <div class="ops" id="ops"></div>
+  <div class="teclado" id="teclado"><textarea id="entrada" rows="1" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Tu respuesta"></textarea><button id="btnAtacar">Atacar</button></div>
   <div class="acciones"><button id="btnPista">Ver pista</button><span class="sonido"><button class="bMus" aria-label="Música" title="Música"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/></svg></button><button class="bFx" aria-label="Efectos de sonido" title="Efectos de sonido"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span><button id="btnSaltar" style="display:none">Siguiente nivel</button></div>
 </section>
 
@@ -1104,6 +1132,1288 @@ cppc: [
 ],
 };
 
+// ===================== Niveles nuevos (v2): ayudantes compactos
+window.__N2 = (function () {
+  const op = (a) => a.map(([t, ok, why]) => ({ t, ok: ok ? 1 : 0, why }));
+  return {
+    // opción única
+    S: (t, m, code, ops, ap, pista) => ({ t, m, code, ops: op(ops), ap, pista }),
+    // varias respuestas correctas
+    M: (t, m, code, ops, ap, pista) => ({ t, m, code, ops: op(ops), ap, pista, multi: 1 }),
+    // teclear: acepta = respuestas válidas ("re:" = expresión regular sobre el texto sin espacios)
+    T: (t, m, code, acepta, sol, why, ap, pista, lineas) => ({ t, m, code, teclear: acepta, sol, why, ap, pista, lineas: lineas || 0, ops: [] }),
+    J: (nombre, rondas) => ({ nombre, rondas: rondas.map(([m, code, ops]) => ({ m, code, ops: op(ops) })) }),
+    U: (t, d, niveles) => ({ t, d, niveles }),
+    add: (id, desc, unidades, jefes) => { const w = window.MUNDOS.find((x) => x.id === id); w.desc = desc; w.unidades.push(...unidades); window.JEFES[id].push(...jefes); },
+    r: String.raw,
+  };
+})();
+
+// ===================== PSeInt: unidades 9 a 13 (más difíciles)
+(function () {
+const { S, M, T, J, U, add, r } = window.__N2;
+add("pseint", "Desde cero: variables, operaciones, decisiones, ciclos, texto, arreglos y funciones. 100 niveles.", [
+
+U("Prueba de escritorio", "Sigue el programa línea por línea, como la computadora.", [
+  S("El intercambio", "Sigue el programa. ¿Qué imprime?",
+    ["a <- 3", "b <- 8", "aux <- a", "a <- b", "b <- aux", 'Escribir a, " ", b'],
+    [["8 3", 1, "aux guarda el 3, a recibe el 8 y luego b recibe lo que guardó aux: los valores se intercambian."],
+     ["3 8", 0, "Ese era el orden antes. Las tres líneas del medio intercambian los valores."],
+     ["8 8", 0, "Eso pasaría sin la variable aux: el 3 se perdería. Con aux, b recupera el 3."]],
+    "Para intercambiar dos variables se necesita una tercera (aux) que guarde un valor mientras tanto.", "Haz una tabla con a, b y aux y llénala renglón por renglón."),
+  S("Intercambio sin ayuda", "Sigue cada línea. ¿Qué imprime?",
+    ["a <- 5", "b <- 2", "a <- a + b", "b <- a - b", "a <- a - b", "Escribir a, b"],
+    [["25", 1, "a = 7, luego b = 7 - 2 = 5 y a = 7 - 5 = 2. Escribir con coma pega los valores sin espacio: 25."],
+     ["52", 0, "Así estaban al inicio. Las tres operaciones los intercambian."],
+     ["2 5", 0, "Los valores están bien, pero Escribir a, b no pone espacio entre ellos."]],
+    "Escribir con comas pega los valores tal cual, sin espacios.", "a vale 7 después de la tercera línea."),
+  T("Completa el intercambio", "Termina el intercambio de a y b usando aux.",
+    ["aux <- a", "a <- b", "___"],
+    ["b <- aux", "b = aux"], "b <- aux",
+    "b recupera el valor original de a, que estaba guardado en aux.",
+    "El intercambio siempre son tres pasos: guardar, copiar y recuperar.", "¿Dónde quedó guardado el valor original de a?"),
+  S("Se triplica", "¿Qué imprime?",
+    ["x <- 1", "Mientras x < 20 Hacer", "    x <- x * 3", "FinMientras", "Escribir x"],
+    [["27", 1, "x pasa por 1, 3, 9 y 27. Con 27 la condición x < 20 ya es falsa y el ciclo termina."],
+     ["9", 0, "Con x = 9 la condición 9 < 20 sigue siendo verdadera, así que se multiplica una vez más."],
+     ["20", 0, "x nunca vale 20: va brincando de 9 a 27."]],
+    "Mientras revisa la condición antes de cada vuelta; el valor final es el primero que la hace falsa.", "Escribe todos los valores de x."),
+  M("Los pasos del Para", "¿Qué valores toma i? Elige todos.",
+    ["Para i <- 2 Hasta 11 Con Paso 3 Hacer", "    Escribir i", "FinPara"],
+    [["2", 1, "Empieza en 2."], ["5", 1, "2 + 3 = 5."], ["8", 1, "5 + 3 = 8."], ["11", 1, "8 + 3 = 11, y 11 todavía entra porque el límite es Hasta 11."],
+     ["3", 0, "El paso es 3, pero el primer valor es 2."], ["10", 0, "Va de 3 en 3 desde 2: 2, 5, 8, 11."], ["14", 0, "14 ya se pasa de 11."]],
+    "Con Paso cambia de cuánto en cuánto avanza el contador; el valor final se incluye si se llega exacto.", "Suma 3 cada vez, empezando en 2."),
+  S("Mitades", "¿Qué imprime c?",
+    ["n <- 10", "c <- 0", "Repetir", "    n <- trunc(n / 2)", "    c <- c + 1", "Hasta Que n = 0", "Escribir c"],
+    [["4", 1, "n pasa por 5, 2, 1 y 0: son 4 vueltas."],
+     ["3", 0, "Te faltó una: de 1 pasa a trunc(0.5) = 0, y esa vuelta también cuenta."],
+     ["5", 0, "Solo hay 4 divisiones: 10→5→2→1→0."]],
+    "trunc quita los decimales: trunc(5/2) = 2.", "Escribe n después de cada vuelta."),
+  T("¿Qué imprime?", "Escribe exactamente lo que imprime el programa.",
+    ["x <- 7", "y <- x MOD 3", "x <- x + y", "Escribir x * y"],
+    ["8"], "8",
+    "y = 7 MOD 3 = 1, x = 7 + 1 = 8, y 8 × 1 = 8.",
+    "MOD da el residuo de la división.", "7 entre 3 da 2 y sobra 1."),
+  S("Suma de cuadrados", "¿Qué imprime?",
+    ["s <- 0", "Para i <- 1 Hasta 4 Hacer", "    s <- s + i * i", "FinPara", "Escribir s"],
+    [["30", 1, "1 + 4 + 9 + 16 = 30."],
+     ["10", 0, "Eso es 1 + 2 + 3 + 4. Aquí se suma i * i."],
+     ["16", 0, "16 es solo el último cuadrado; s acumula todos."]],
+    "Un acumulador suma algo en cada vuelta del ciclo.", "Calcula i * i para cada i."),
+  M("¿Verdadero o Falso?", "Con a = 4 y b = 9, ¿cuáles son Verdadero?",
+    ["a <- 4", "b <- 9"],
+    [["a < b Y b < 10", 1, "4 < 9 y 9 < 10: ambas son verdaderas."],
+     ["a > b O b = 9", 1, "La primera es falsa, pero con O basta que una sea verdadera."],
+     ["b - a = 5", 1, "9 - 4 = 5."],
+     ["NO (a = 4)", 0, "a = 4 es verdadero; NO lo vuelve falso."],
+     ["a MOD 2 = 0 Y b MOD 2 = 0", 0, "4 es par pero 9 no; con Y tienen que cumplirse las dos."]],
+    "Y necesita que las dos partes sean verdaderas; O, que al menos una lo sea; NO invierte.", "Evalúa cada parte por separado."),
+  S("Ciclos dentro de ciclos", "¿Qué imprime c?",
+    ["c <- 0", "Para i <- 1 Hasta 3 Hacer", "    Para j <- 1 Hasta 4 Hacer", "        c <- c + 1", "    FinPara", "FinPara", "Escribir c"],
+    [["12", 1, "Por cada una de las 3 vueltas de i, j da 4 vueltas: 3 × 4 = 12."],
+     ["7", 0, "No se suman las vueltas: el ciclo de adentro se repite completo en cada vuelta del de afuera."],
+     ["4", 0, "Eso sería una sola vuelta de i."]],
+    "En ciclos anidados, el de adentro se repite completo por cada vuelta del de afuera.", "Multiplica las vueltas."),
+  T("Sin saltar", "Escribe exactamente lo que aparece en pantalla.",
+    ["Para i <- 1 Hasta 3 Hacer", "    Escribir Sin Saltar i * 2", "FinPara"],
+    ["246"], "246",
+    "Se imprime 2, 4 y 6 pegados, porque Sin Saltar no cambia de línea ni pone espacios.",
+    "Escribir Sin Saltar deja el cursor en la misma línea.", "Calcula i * 2 para i = 1, 2, 3."),
+  S("Ni una vuelta", "¿Qué imprime?",
+    ["x <- 10", "Mientras x < 5 Hacer", "    x <- x + 1", "FinMientras", "Escribir x"],
+    [["10", 1, "10 < 5 es falso desde el inicio, así que el ciclo no se ejecuta ni una vez."],
+     ["5", 0, "x nunca cambia: el ciclo ni siquiera empieza."],
+     ["11", 0, "Eso pasaría con Repetir, que siempre da al menos una vuelta."]],
+    "Mientras puede no ejecutarse nunca si la condición es falsa desde el principio.", "Revisa la condición antes de entrar."),
+  S("Al menos una vez", "¿Qué imprime?",
+    ["x <- 10", "Repetir", "    x <- x + 1", "Hasta Que x > 5", "Escribir x"],
+    [["11", 1, "Repetir ejecuta primero y pregunta después: x sube a 11 y como 11 > 5, termina."],
+     ["10", 0, "Repetir siempre hace al menos una vuelta antes de revisar."],
+     ["6", 0, "x ya empezaba en 10, nunca baja a 6."]],
+    "Repetir... Hasta Que siempre se ejecuta al menos una vez.", "Primero se suma, luego se pregunta."),
+  T("El mayor de tres", "¿Qué valor imprime m? Escríbelo.",
+    ["a <- 6", "b <- a * 2 - 5", "c <- b MOD 4 + a", "m <- a", "Si b > m Entonces", "    m <- b", "FinSi", "Si c > m Entonces", "    m <- c", "FinSi", "Escribir m"],
+    ["9"], "9",
+    "b = 7, c = 3 + 6 = 9. m empieza en 6, cambia a 7 y luego a 9.",
+    "Para el mayor, se empieza con el primero y se compara con cada uno de los demás.", "Calcula b y c primero."),
+  S("Al revés", "¿Qué imprime?",
+    ["n <- 472", "r <- 0", "Mientras n > 0 Hacer", "    r <- r * 10 + n MOD 10", "    n <- trunc(n / 10)", "FinMientras", "Escribir r"],
+    [["274", 1, "Cada vuelta toma el último dígito de n (MOD 10) y lo pega al final de r: el número queda invertido."],
+     ["472", 0, "r va construyendo el número al revés."],
+     ["13", 0, "13 es la suma de los dígitos; aquí se multiplica r por 10 antes de sumar."]],
+    "n MOD 10 da el último dígito y trunc(n / 10) lo quita.", "Vuelta 1: r = 2, n = 47."),
+]),
+
+U("Decisiones anidadas", "Si dentro de Si, rangos y casos especiales.", [
+  S("Si dentro de Si", "¿Qué imprime?",
+    ["x <- 15", "Si x > 10 Entonces", "    Si x > 20 Entonces", '        Escribir "A"', "    SiNo", '        Escribir "B"', "    FinSi", "SiNo", '    Escribir "C"', "FinSi"],
+    [["B", 1, "15 > 10 es verdadero, entra; 15 > 20 es falso, así que toma el SiNo de adentro."],
+     ["A", 0, "Para la A, x tendría que ser mayor que 20."],
+     ["C", 0, "La C es para x de 10 o menos."]],
+    "En un Si anidado, primero se decide el de afuera y luego el de adentro.", "Revisa las condiciones de afuera hacia adentro."),
+  T("¿Es par?", "Completa la condición para que diga par cuando n es par.",
+    ["Si ___ Entonces", '    Escribir "par"', "FinSi"],
+    [r`re:^n(mod|%)2==?0$`, r`re:^0==?n(mod|%)2$`], "n MOD 2 = 0",
+    "Un número es par cuando el residuo al dividir entre 2 es 0.",
+    "n MOD 2 = 0 significa que n es par.", "Usa MOD."),
+  S("La boleta", "Con calificación 85, ¿qué imprime?",
+    ["Si c >= 90 Entonces", '    Escribir "A"', "SiNo", "    Si c >= 80 Entonces", '        Escribir "B"', "    SiNo", '        Escribir "C"', "    FinSi", "FinSi"],
+    [["B", 1, "85 no llega a 90, pero sí es 80 o más."],
+     ["A", 0, "85 >= 90 es falso."],
+     ["C", 0, "La C es solo cuando no llega ni a 80."]],
+    "Para rangos se pregunta de mayor a menor: si no es el primero, el SiNo ya sabe que es menor.", "Compara 85 con 90 y luego con 80."),
+  M("Adolescentes", "¿Con qué edades imprime Adolescente? Elige todas.",
+    ["Si edad >= 12 Y edad < 18 Entonces", '    Escribir "Adolescente"', "FinSi"],
+    [["12", 1, "12 >= 12 y 12 < 18."], ["15", 1, "Está dentro del rango."], ["17", 1, "17 < 18."],
+     ["18", 0, "18 < 18 es falso: el 18 queda fuera."], ["11", 0, "11 no llega a 12."], ["20", 0, "Se pasa de 18."]],
+    "Con >= el límite entra; con < el límite queda fuera.", "Fíjate en los extremos 12 y 18."),
+  S("Segun el día", "¿Qué imprime con dia = 6?",
+    ["Segun dia Hacer", '    1, 2, 3, 4, 5: Escribir "Escuela"', '    6, 7: Escribir "Fin de semana"', '    De Otro Modo: Escribir "Error"', "FinSegun"],
+    [["Fin de semana", 1, "El 6 está en la lista 6, 7."],
+     ["Escuela", 0, "Escuela es del 1 al 5."],
+     ["Error", 0, "De Otro Modo solo se usa si el valor no está en ninguna lista."]],
+    "En Segun, un caso puede tener varios valores separados por comas.", "Busca el 6 en las listas."),
+  T("Entre 1 y 10", "Completa el operador para que entre si x está entre 1 y 10 (incluidos).",
+    ["Si x >= 1 ___ x <= 10 Entonces", '    Escribir "Dentro"', "FinSi"],
+    ["Y", "&", "&&"], "Y",
+    "Tienen que cumplirse las dos condiciones al mismo tiempo, así que se usa Y.",
+    "Para un rango se usa Y: mayor que el mínimo Y menor que el máximo.", "¿Deben cumplirse las dos o basta una?"),
+  S("El NO", "¿Qué imprime?",
+    ["x <- 3", "Si NO (x > 5) Entonces", '    Escribir "Chico"', "SiNo", '    Escribir "Grande"', "FinSi"],
+    [["Chico", 1, "3 > 5 es falso, y NO lo convierte en verdadero."],
+     ["Grande", 0, "NO invierte el resultado: NO (falso) = verdadero."],
+     ["Error", 0, "NO es un operador válido en PSeInt."]],
+    "NO invierte un valor lógico.", "Primero evalúa lo de adentro del paréntesis."),
+  M("Múltiplos de 3 y de 5", "¿Qué números cumplen la condición? Elige todos.",
+    ["Si n MOD 3 = 0 Y n MOD 5 = 0 Entonces", '    Escribir "Sí"', "FinSi"],
+    [["15", 1, "15 es múltiplo de 3 y de 5."], ["30", 1, "30 = 3 × 10 = 5 × 6."], ["45", 1, "45 = 3 × 15 = 5 × 9."],
+     ["10", 0, "10 es múltiplo de 5, pero no de 3."], ["9", 0, "9 es múltiplo de 3, pero no de 5."], ["25", 0, "25 no es múltiplo de 3."]],
+    "Ser múltiplo de 3 y de 5 es lo mismo que ser múltiplo de 15.", "Prueba dividir entre 3 y entre 5."),
+  S("¿Bisiesto?", "Con a = 1900, ¿qué imprime?",
+    ["Si (a MOD 4 = 0 Y a MOD 100 <> 0)", "   O a MOD 400 = 0 Entonces", '    Escribir "Bisiesto"', "SiNo", '    Escribir "No bisiesto"', "FinSi"],
+    [["No bisiesto", 1, "1900 es múltiplo de 4 pero también de 100, así que el primer paréntesis es falso; y no es múltiplo de 400."],
+     ["Bisiesto", 0, "Ser múltiplo de 4 no basta: los múltiplos de 100 solo son bisiestos si también lo son de 400."],
+     ["Error", 0, "La condición es válida; solo hay que evaluarla con cuidado."]],
+    "<> significa diferente. Los paréntesis deciden qué se evalúa primero.", "1900 MOD 400 = 300."),
+  T("Quítale el signo", "Si n es negativo, hazlo positivo.",
+    ["Si n < 0 Entonces", "    n <- ___", "FinSi"],
+    ["-n", "n * -1", "-1 * n", "0 - n", "n * (-1)", "(-1) * n", "abs(n)"], "-n",
+    "Multiplicar por -1 cambia el signo: si n era -7, queda 7.",
+    "-n es el número con el signo contrario; también existe la función abs.", "¿Qué le haces a un número para cambiarle el signo?"),
+  S("Boletos del cine", "Con edad = 70, ¿qué imprime?",
+    ["Si edad < 12 Entonces", '    Escribir "$50"', "SiNo", "    Si edad >= 65 Entonces", '        Escribir "$40"', "    SiNo", '        Escribir "$80"', "    FinSi", "FinSi"],
+    [["$40", 1, "70 no es menor que 12, pero sí es 65 o más."],
+     ["$80", 0, "$80 es para edades entre 12 y 64."],
+     ["$50", 0, "70 < 12 es falso."]],
+    "Cada SiNo descarta los casos anteriores.", "Revisa las condiciones en orden."),
+  M("Lo mismo, escrito distinto", "¿Cuáles significan lo mismo que NO (x > 5)? Elige todas.",
+    ["Si NO (x > 5) Entonces", '    Escribir "ok"', "FinSi"],
+    [["x <= 5", 1, "Si x no es mayor que 5, entonces es menor o igual a 5."],
+     ["5 >= x", 1, "Es x <= 5 escrito al revés."],
+     ["x < 5", 0, "Le falta el 5: con x = 5, NO (x > 5) es verdadero pero x < 5 es falso."],
+     ["x >= 5", 0, "Incluye números mayores que 5, justo lo contrario."],
+     ["x <> 5", 0, "x <> 5 incluye al 8, por ejemplo, y NO (8 > 5) es falso."]],
+    "Lo contrario de > es <=, y lo contrario de < es >=.", "Prueba con x = 5 y con x = 8."),
+  S("Calculadora", "Con op = 3, a = 6 y b = 3, ¿qué imprime r?",
+    ["Segun op Hacer", "    1: r <- a + b", "    2: r <- a - b", "    3: r <- a * b", "    4: r <- a / b", "FinSegun", "Escribir r"],
+    [["18", 1, "op = 3 es el caso de la multiplicación: 6 × 3 = 18."],
+     ["2", 0, "La división es el caso 4."],
+     ["9", 0, "La suma es el caso 1."]],
+    "Segun ejecuta solo el caso que coincide con el valor.", "Busca el caso 3."),
+  T("Aprobado", "Escribe la condición: aprueba con 7 o más. La variable es cal.",
+    ["Si ___ Entonces", '    Escribir "Aprobado"', "FinSi"],
+    ["cal >= 7", "7 <= cal"], "cal >= 7",
+    "Mayor o igual se escribe >=. Así el 7 también aprueba.",
+    "Cuando el límite debe entrar, se usa >= o <=.", "Con 7 también se aprueba."),
+  S("Triángulos", "Con a = 5, b = 5 y c = 8, ¿qué imprime?",
+    ["Si a = b Y b = c Entonces", '    Escribir "Equilátero"', "SiNo", "    Si a = b O b = c O a = c Entonces", '        Escribir "Isósceles"', "    SiNo", '        Escribir "Escaleno"', "    FinSi", "FinSi"],
+    [["Isósceles", 1, "No son los tres iguales, pero a = b: tiene dos lados iguales."],
+     ["Equilátero", 0, "c es diferente."],
+     ["Escaleno", 0, "Escaleno es cuando los tres son distintos."]],
+    "Ordena los casos del más estricto al más general.", "¿Cuántos lados son iguales?"),
+]),
+
+U("Contadores y acumuladores", "Contar, sumar, el mayor y el menor.", [
+  S("Contar pares", "¿Qué imprime c?",
+    ["c <- 0", "Para i <- 1 Hasta 10 Hacer", "    Si i MOD 2 = 0 Entonces", "        c <- c + 1", "    FinSi", "FinPara", "Escribir c"],
+    [["5", 1, "Los pares del 1 al 10 son 2, 4, 6, 8 y 10."],
+     ["10", 0, "c solo sube cuando i es par."],
+     ["30", 0, "30 sería la suma de los pares; aquí se cuenta, no se suma."]],
+    "Un contador suma 1 cada vez que pasa algo.", "¿Cuántos pares hay del 1 al 10?"),
+  T("El acumulador", "Completa para que suma acumule todos los i.",
+    ["suma <- 0", "Para i <- 1 Hasta n Hacer", "    suma <- ___", "FinPara"],
+    ["suma + i", "i + suma"], "suma + i",
+    "En cada vuelta se toma lo que ya llevaba suma y se le agrega i.",
+    "Acumular es: variable <- variable + algo.", "Lo nuevo es lo de antes más i."),
+  S("El orden importa", "¿Qué imprime?",
+    ["Escribir 8 + 6 + 10 / 2"],
+    [["19", 1, "La división va primero: 10 / 2 = 5, y luego 8 + 6 + 5 = 19."],
+     ["12", 0, "Eso sería (8 + 6 + 10) / 2. Sin paréntesis, la división va primero."],
+     ["24", 0, "La división no se puede ignorar."]],
+    "Para sacar un promedio hay que encerrar la suma entre paréntesis.", "¿Qué operación se hace primero?"),
+  M("Valores iniciales", "¿Cuáles valores iniciales son correctos? Elige todos.",
+    ["// antes del ciclo..."],
+    [["suma <- 0 (para sumar)", 1, "Sumar 0 no cambia nada: es el neutro de la suma."],
+     ["fact <- 1 (para multiplicar)", 1, "Multiplicar por 1 no cambia nada."],
+     ["c <- 0 (para contar)", 1, "Antes de contar llevas cero."],
+     ["fact <- 0 (para multiplicar)", 0, "Todo lo que multipliques por 0 da 0."],
+     ["suma <- 1 (para sumar)", 0, "La suma quedaría con 1 de más."]],
+    "Los acumuladores de suma empiezan en 0 y los de producto en 1.", "¿Qué número no cambia el resultado?"),
+  S("Factorial", "¿Qué imprime?",
+    ["f <- 1", "Para i <- 1 Hasta 5 Hacer", "    f <- f * i", "FinPara", "Escribir f"],
+    [["120", 1, "1 × 2 × 3 × 4 × 5 = 120."],
+     ["15", 0, "15 es la suma; aquí se multiplica."],
+     ["0", 0, "f empieza en 1, no en 0."]],
+    "El factorial de n es multiplicar del 1 al n.", "Multiplica paso a paso."),
+  T("Cuenta positivos", "Completa el contador de números positivos.",
+    ["Si x > 0 Entonces", "    positivos <- ___", "FinSi"],
+    ["positivos + 1", "1 + positivos"], "positivos + 1",
+    "Contar es sumar 1 a lo que ya se llevaba.",
+    "Contador: c <- c + 1.", "Suma 1."),
+  S("El error del mayor", "El usuario teclea -5, -2 y -9. ¿Qué imprime?",
+    ["mayor <- 0", "Para i <- 1 Hasta 3 Hacer", "    Leer x", "    Si x > mayor Entonces", "        mayor <- x", "    FinSi", "FinPara", "Escribir mayor"],
+    [["0", 1, "Ningún número negativo es mayor que 0, así que mayor nunca cambia. Es un error común."],
+     ["-2", 0, "-2 sería la respuesta correcta, pero el programa tiene un error: empieza con 0."],
+     ["-9", 0, "-9 es el menor."]],
+    "Iniciar el mayor en 0 falla si todos los datos son negativos.", "¿-2 es mayor que 0?"),
+  M("Arregla el mayor", "¿Qué cambios arreglan el programa anterior? Elige todos.",
+    ["mayor <- 0", "Para i <- 1 Hasta 3 Hacer", "    Leer x", "    Si x > mayor Entonces mayor <- x"],
+    [["Iniciar mayor con el primer dato leído", 1, "Así se compara contra un valor real de la lista."],
+     ["Iniciar mayor con un número muy pequeño, como -999999", 1, "Cualquier dato razonable será mayor."],
+     ["Dejar mayor <- 0", 0, "Ese es justo el error."],
+     ["Cambiar > por <", 0, "Así buscarías el menor."]],
+    "El mayor debe empezar con un dato de la lista o con un valor más pequeño que cualquier dato.", "¿Contra qué se compara el primer número?"),
+  S("Validación", "El usuario teclea -3, luego 0 y luego 5. ¿Cuántas veces se ejecuta Leer?",
+    ["Repetir", "    Leer n", "Hasta Que n > 0"],
+    [["3", 1, "Con -3 y con 0 la condición n > 0 es falsa y vuelve a pedir; con 5 termina."],
+     ["1", 0, "Repetir vuelve a pedir mientras la condición del Hasta Que sea falsa."],
+     ["2", 0, "El 0 tampoco es mayor que 0."]],
+    "Repetir... Hasta Que es ideal para validar datos: pide hasta que el dato sea correcto.", "¿0 > 0?"),
+  T("Solo del 1 al 5", "Completa: debe pedir op hasta que esté entre 1 y 5.",
+    ["Repetir", "    Leer op", "Hasta Que ___"],
+    [r`re:^\(?(op>=1|1<=op)(y|&&?)(op<=5|5>=op)\)?$`, r`re:^\(?(op<=5|5>=op)(y|&&?)(op>=1|1<=op)\)?$`], "op >= 1 Y op <= 5",
+    "Termina cuando op es al menos 1 Y como mucho 5.",
+    "Hasta Que lleva la condición para salir, no para seguir.", "Usa Y con dos comparaciones."),
+  S("Suma de dígitos", "¿Qué imprime?",
+    ["n <- 9045", "s <- 0", "Mientras n > 0 Hacer", "    s <- s + n MOD 10", "    n <- trunc(n / 10)", "FinMientras", "Escribir s"],
+    [["18", 1, "Se suman 5, 4, 0 y 9."],
+     ["9045", 0, "s acumula los dígitos, no el número."],
+     ["4", 0, "4 es cuántos dígitos tiene."]],
+    "n MOD 10 saca el último dígito; trunc(n / 10) lo quita.", "Suma 9 + 0 + 4 + 5."),
+  M("Cinco vueltas", "¿Cuáles ciclos dan exactamente 5 vueltas? Elige todos.",
+    ["// ¿cuántas veces se repite cada uno?"],
+    [["Para i <- 1 Hasta 5", 1, "1, 2, 3, 4, 5."], ["Para i <- 0 Hasta 4", 1, "0, 1, 2, 3, 4."],
+     ["Para i <- 2 Hasta 10 Con Paso 2", 1, "2, 4, 6, 8, 10."], ["Para i <- 1 Hasta 10 Con Paso 2", 1, "1, 3, 5, 7, 9."],
+     ["Para i <- 0 Hasta 5", 0, "Del 0 al 5 son 6 vueltas."], ["Para i <- 5 Hasta 10", 0, "Del 5 al 10 son 6 vueltas."]],
+    "Para contar las vueltas, escribe los valores o calcula (final - inicio) / paso + 1.", "Cuenta los valores de i."),
+  S("El cero tramposo", "¿Qué imprime c con n = 0?",
+    ["c <- 0", "Mientras n > 0 Hacer", "    c <- c + 1", "    n <- trunc(n / 10)", "FinMientras", "Escribir c"],
+    [["0", 1, "0 > 0 es falso y el ciclo no corre. Aunque el 0 tiene 1 dígito, el programa dice 0: hay que tratarlo aparte."],
+     ["1", 0, "Esa sería la respuesta correcta, pero este programa no la da."],
+     ["Ciclo infinito", 0, "El ciclo ni siquiera empieza."]],
+    "Revisa siempre los casos especiales como el 0.", "¿Entra al ciclo?"),
+  T("De 10 en 10", "Escribe la línea del Para que imprime 10, 20, 30... hasta 100. Usa i.",
+    ["___", "    Escribir i", "FinPara"],
+    [r`re:^parai(<-|=)10hasta100conpaso10hacer$`], "Para i <- 10 Hasta 100 Con Paso 10 Hacer",
+    "Empieza en 10, termina en 100 y avanza de 10 en 10.",
+    "Para variable <- inicio Hasta fin Con Paso salto Hacer", "Necesitas Con Paso."),
+  S("Fibonacci", "¿Qué imprime?",
+    ["a <- 0", "b <- 1", "Para i <- 1 Hasta 6 Hacer", "    c <- a + b", "    a <- b", "    b <- c", "FinPara", "Escribir b"],
+    [["13", 1, "b pasa por 1, 2, 3, 5, 8 y 13: cada número es la suma de los dos anteriores."],
+     ["8", 0, "Te faltó una vuelta."],
+     ["21", 0, "Diste una vuelta de más."]],
+    "En Fibonacci cada número es la suma de los dos anteriores.", "Lleva una tabla con a, b y c."),
+]),
+
+U("Arreglos", "Muchas cajas con un solo nombre: Dimension y posiciones.", [
+  S("¿Cuántas cajas?", "¿Cuántos elementos tiene el arreglo v?",
+    ["Definir v Como Entero", "Dimension v[5]"],
+    [["5", 1, "Dimension v[5] crea 5 casillas. En PSeInt (configuración normal) van de v[1] a v[5]."],
+     ["4", 0, "Se crean exactamente las 5 que indica el número."],
+     ["6", 0, "No hay casilla extra."]],
+    "Dimension nombre[n] crea un arreglo de n casillas; en PSeInt normalmente se numeran del 1 al n.", "Lee el número entre corchetes."),
+  S("Leer casillas", "¿Qué imprime?",
+    ["Dimension v[4]", "v[1] <- 10", "v[2] <- 20", "v[3] <- 30", "v[4] <- 40", "Escribir v[2] + v[4]"],
+    [["60", 1, "v[2] = 20 y v[4] = 40."],
+     ["6", 0, "Se suman los valores, no las posiciones."],
+     ["50", 0, "Revisa qué hay en v[2]."]],
+    "v[i] es el valor guardado en la casilla i.", "Busca qué hay en las casillas 2 y 4."),
+  T("Llena el arreglo", "Completa para que v quede con 2, 4, 6, 8, 10.",
+    ["Para i <- 1 Hasta 5 Hacer", "    v[i] <- ___", "FinPara"],
+    ["i * 2", "2 * i", "i + i"], "i * 2",
+    "Con i = 1 guarda 2, con i = 2 guarda 4... cada casilla vale el doble de su posición.",
+    "Se puede llenar un arreglo con una fórmula que usa la posición.", "¿Qué relación hay entre la posición y el valor?"),
+  S("Suma del arreglo", "v tiene 3, 7, 1, 9. ¿Qué imprime?",
+    ["s <- 0", "Para i <- 1 Hasta 4 Hacer", "    s <- s + v[i]", "FinPara", "Escribir s"],
+    [["20", 1, "3 + 7 + 1 + 9 = 20."], ["10", 0, "10 es la suma de las posiciones 1 a 4."], ["9", 0, "9 es solo el último."]],
+    "Para sumar un arreglo se recorre con un Para y se acumula v[i].", "Suma los cuatro."),
+  M("Posiciones válidas", "Con Dimension n[6], ¿qué posiciones existen? Elige todas.",
+    ["Dimension n[6]"],
+    [["1", 1, "La primera posición."], ["3", 1, "Está entre 1 y 6."], ["6", 1, "La última posición."],
+     ["0", 0, "En la configuración normal de PSeInt no existe la posición 0."], ["7", 0, "Se sale del arreglo."], ["-1", 0, "No hay posiciones negativas."]],
+    "Salirse del arreglo es un error muy común: revisa siempre los límites.", "Del 1 al 6."),
+  S("¿Dónde está el mayor?", "v tiene 4, 12, 7, 12, 3. ¿Qué imprime pos?",
+    ["pos <- 1", "Para i <- 2 Hasta 5 Hacer", "    Si v[i] > v[pos] Entonces", "        pos <- i", "    FinSi", "FinPara", "Escribir pos"],
+    [["2", 1, "El primer 12 está en la posición 2. El segundo no cambia nada porque 12 > 12 es falso."],
+     ["4", 0, "Con > estricto, un empate no cambia la posición."],
+     ["12", 0, "pos guarda la posición, no el valor."]],
+    "Guardar la posición del mayor permite saber dónde está, no solo cuánto vale.", "¿12 > 12?"),
+  T("Encontrado", "Completa: si encuentra el valor, marca que lo encontró.",
+    ["encontrado <- Falso", "Para i <- 1 Hasta n Hacer", "    Si v[i] = buscado Entonces", "        encontrado <- ___", "    FinSi", "FinPara"],
+    ["Verdadero"], "Verdadero",
+    "Una variable lógica empieza en Falso y cambia a Verdadero cuando pasa lo que buscas.",
+    "Las banderas lógicas sirven para recordar si algo pasó.", "Es un valor lógico."),
+  S("De atrás para adelante", "v tiene 1, 2, 3, 4. ¿Qué imprime?",
+    ["Para i <- 4 Hasta 1 Con Paso -1 Hacer", "    Escribir Sin Saltar v[i]", "FinPara"],
+    [["4321", 1, "Con Paso -1, i va de 4 a 1 y se imprimen al revés."],
+     ["1234", 0, "El ciclo va hacia atrás."],
+     ["Nada", 0, "Con Paso -1 sí avanza de 4 a 1."]],
+    "Con Paso -1 un Para cuenta hacia atrás.", "i = 4, 3, 2, 1."),
+  M("¿Qué queda guardado?", "¿Qué valores quedan en v? Elige todos.",
+    ["Dimension v[5]", "Para i <- 1 Hasta 5 Hacer", "    v[i] <- i * i - 1", "FinPara"],
+    [["0", 1, "1 × 1 - 1."], ["3", 1, "2 × 2 - 1."], ["8", 1, "3 × 3 - 1."], ["15", 1, "4 × 4 - 1."], ["24", 1, "5 × 5 - 1."],
+     ["1", 0, "Se le resta 1 al cuadrado."], ["9", 0, "9 es 3 × 3, pero falta restar 1."], ["4", 0, "4 es 2 × 2, pero falta restar 1."]],
+    "Primero se multiplica y luego se resta.", "Calcula para i = 1 a 5."),
+  S("Cuenta los 2", "v tiene 2, 5, 2, 8, 2. ¿Qué imprime c?",
+    ["c <- 0", "Para i <- 1 Hasta 5 Hacer", "    Si v[i] = 2 Entonces", "        c <- c + 1", "    FinSi", "FinPara", "Escribir c"],
+    [["3", 1, "El 2 aparece en las posiciones 1, 3 y 5."], ["6", 0, "6 es la suma de los 2; aquí se cuentan."], ["1", 0, "Hay más de un 2."]],
+    "Contar en un arreglo: recorrer y sumar 1 cuando se cumple la condición.", "Busca cada 2."),
+  T("Declara el arreglo", "Escribe la línea que crea un arreglo de 10 casillas llamado lista.",
+    ["Definir lista Como Entero", "___"],
+    ["Dimension lista[10]"], "Dimension lista[10]",
+    "Dimension nombre[tamaño] crea el arreglo.",
+    "Primero se define el tipo y luego se dimensiona.", "Usa Dimension."),
+  S("Recorrer a la izquierda", "v tiene 1, 2, 3, 4, 5. ¿Qué imprime?",
+    ["Para i <- 1 Hasta 4 Hacer", "    v[i] <- v[i + 1]", "FinPara", "Escribir v[1], v[5]"],
+    [["25", 1, "Cada casilla copia a su vecina de la derecha: queda 2, 3, 4, 5, 5. v[1] = 2 y v[5] = 5."],
+     ["15", 0, "v[1] ya cambió a 2."],
+     ["21", 0, "v[5] no se toca: el ciclo llega hasta i = 4."]],
+    "Recorrer los elementos es copiar cada uno a la casilla de al lado.", "Haz la tabla del arreglo."),
+  M("Fuera de rango", "Con Dimension a[3], ¿qué líneas provocan error? Elige todas.",
+    ["Dimension a[3]"],
+    [["a[0] <- 1", 1, "La posición 0 no existe (configuración normal)."],
+     ["a[4] <- 1", 1, "Solo hay 3 casillas."],
+     ["Para i <- 1 Hasta 4: a[i] <- 0", 1, "En la última vuelta intenta usar a[4]."],
+     ["a[3] <- 1", 0, "a[3] es la última casilla válida."],
+     ["a[1] <- a[2]", 0, "Las dos posiciones existen."]],
+    "Antes de usar v[i], asegúrate de que i esté entre 1 y el tamaño.", "Las posiciones válidas son 1, 2 y 3."),
+  S("Promedio del arreglo", "v tiene 6, 8, 10, 4. ¿Qué imprime?",
+    ["s <- 0", "Para i <- 1 Hasta 4 Hacer", "    s <- s + v[i]", "FinPara", "Escribir s / 4"],
+    [["7", 1, "La suma es 28 y 28 / 4 = 7."], ["28", 0, "Falta dividir entre 4."], ["4", 0, "4 es cuántos datos hay."]],
+    "El promedio es la suma entre la cantidad de datos.", "Suma y divide."),
+  T("Hasta el final", "Completa para recorrer todo el arreglo de tamaño n.",
+    ["Para i <- 1 Hasta ___ Hacer", "    Escribir v[i]", "FinPara"],
+    ["n"], "n",
+    "Si las posiciones van del 1 al n, el ciclo debe llegar hasta n.",
+    "El recorrido completo va de la primera a la última posición.", "¿Cuál es la última posición?"),
+]),
+
+U("Funciones y problemas completos", "Funciones, parámetros y programas de principio a fin.", [
+  S("Doble del doble", "¿Qué imprime?",
+    ["Funcion r <- Doble(x)", "    r <- x * 2", "FinFuncion", "", "Escribir Doble(Doble(3))"],
+    [["12", 1, "Doble(3) = 6 y Doble(6) = 12."], ["6", 0, "Se llama dos veces."], ["9", 0, "Doble multiplica por 2, no suma."]],
+    "El resultado de una función se puede usar como dato de otra llamada.", "Resuelve primero la de adentro."),
+  T("El cuadrado", "Completa la función para que regrese el cuadrado de x.",
+    ["Funcion r <- Cuadrado(x)", "    r <- ___", "FinFuncion"],
+    ["x * x", "x ^ 2"], "x * x",
+    "El cuadrado es x multiplicado por sí mismo.",
+    "La variable antes de <- en el encabezado es lo que la función regresa.", "x por x."),
+  S("Por valor", "¿Qué imprime?",
+    ["Funcion Incrementa(n)", "    n <- n + 1", "FinFuncion", "", "a <- 5", "Incrementa(a)", "Escribir a"],
+    [["5", 1, "Por defecto la función recibe una copia de a. La copia cambia, pero a sigue valiendo 5."],
+     ["6", 0, "Eso pasaría con Por Referencia."],
+     ["Error", 0, "Es válido llamar una función sin resultado."]],
+    "Por valor, la función trabaja con una copia del dato.", "¿La función cambia la variable original?"),
+  S("Por referencia", "¿Qué imprime?",
+    ["Funcion Incrementa(n Por Referencia)", "    n <- n + 1", "FinFuncion", "", "a <- 5", "Incrementa(a)", "Escribir a"],
+    [["6", 1, "Por Referencia, n es la misma variable a: el cambio se queda."],
+     ["5", 0, "Por Referencia sí modifica la variable original."],
+     ["Error", 0, "Por Referencia es válido en PSeInt."]],
+    "Por Referencia permite que la función cambie la variable original.", "Ahora sí es la misma caja."),
+  M("Llamadas correctas", "Con Funcion r <- Suma(a, b), ¿qué llamadas están bien? Elige todas.",
+    ["Funcion r <- Suma(a, b)", "    r <- a + b", "FinFuncion"],
+    [["Escribir Suma(2, 3)", 1, "Se puede imprimir lo que regresa."],
+     ["x <- Suma(4, 1)", 1, "Se puede guardar en una variable."],
+     ["x <- Suma(1, 2) * 3", 1, "Se puede usar dentro de una operación."],
+     ["x <- Suma(2)", 0, "Faltó el segundo dato."],
+     ["Suma <- (2, 3)", 0, "Así no se llama una función."]],
+    "Al llamar una función hay que darle todos sus datos, en orden.", "Suma necesita dos datos."),
+  T("El encabezado", "Escribe el encabezado de una función EsPar que recibe n y regresa r.",
+    ["___", "    r <- n MOD 2 = 0", "FinFuncion"],
+    [r`re:^(funcion|subproceso)r(<-|=)espar\(n\)$`], "Funcion r <- EsPar(n)",
+    "Funcion, la variable que regresa, <-, el nombre y los parámetros entre paréntesis.",
+    "Funcion resultado <- Nombre(parámetros)", "Sigue el formato de Doble y Suma."),
+  S("El mayor", "¿Qué imprime?",
+    ["Funcion r <- Mayor(a, b)", "    Si a > b Entonces", "        r <- a", "    SiNo", "        r <- b", "    FinSi", "FinFuncion", "", "Escribir Mayor(3, Mayor(9, 5))"],
+    [["9", 1, "Mayor(9, 5) = 9 y Mayor(3, 9) = 9."], ["5", 0, "5 es menor que 9."], ["3", 0, "3 es el menor."]],
+    "Combinar llamadas permite sacar el mayor de varios números.", "Empieza por la llamada de adentro."),
+  S("Descuento", "Con total = 1200, ¿qué imprime?",
+    ["Si total > 1000 Entonces", "    total <- total * 0.9", "FinSi", "Escribir total"],
+    [["1080", 1, "Multiplicar por 0.9 es quitar el 10%: 1200 × 0.9 = 1080."],
+     ["1110", 0, "Al quitar el 10% de 1200 se quitan 120, no 90."],
+     ["1200", 0, "1200 > 1000, así que sí aplica el descuento."]],
+    "Multiplicar por 0.9 deja el 90% del precio.", "El 10% de 1200 es 120."),
+  M("Promedio de n calificaciones", "¿Qué pasos necesita el programa? Elige todos.",
+    ["// Leer n calificaciones", "// y mostrar el promedio"],
+    [["Leer n", 1, "Hay que saber cuántas calificaciones son."], ["Iniciar suma en 0", 1, "El acumulador empieza en cero."],
+     ["Repetir n veces: leer c y sumarla", 1, "Así se juntan todas."], ["Dividir suma entre n", 1, "Ese es el promedio."],
+     ["Dividir suma entre 10 siempre", 0, "Debe dividirse entre la cantidad de datos, que es n."],
+     ["Iniciar suma en 1", 0, "Quedaría con 1 de más."]],
+    "Un programa completo: leer, acumular en un ciclo y calcular al final.", "Piensa en el orden."),
+  T("Teclea el ciclo completo", "Escribe el Para completo que suma del 1 al n en s (tres líneas).",
+    ["s <- 0", "___", "Escribir s"],
+    [r`re:^parai(<-|=)1hastan(conpaso1)?hacers(<-|=)(s\+i|i\+s);?finpara$`], "Para i <- 1 Hasta n Hacer\n    s <- s + i\nFinPara",
+    "El Para va de 1 a n y en cada vuelta suma i a s.",
+    "Un Para tiene encabezado, cuerpo y FinPara.", "Usa i como contador.", 3),
+  S("Recursión", "¿Qué imprime?",
+    ["Funcion r <- F(n)", "    Si n = 0 Entonces", "        r <- 1", "    SiNo", "        r <- n * F(n - 1)", "    FinSi", "FinFuncion", "", "Escribir F(4)"],
+    [["24", 1, "F(4) = 4 × 3 × 2 × 1 × F(0) = 24: es el factorial."], ["10", 0, "Se multiplica, no se suma."], ["4", 0, "La función se llama a sí misma hasta llegar a 0."]],
+    "Una función recursiva se llama a sí misma y necesita un caso que la detenga.", "F(0) = 1."),
+  S("¿Es primo?", "Con n = 21, ¿qué imprime?",
+    ["c <- 0", "Para i <- 1 Hasta n Hacer", "    Si n MOD i = 0 Entonces", "        c <- c + 1", "    FinSi", "FinPara", "Si c = 2 Entonces", '    Escribir "Primo"', "SiNo", '    Escribir "No primo"', "FinSi"],
+    [["No primo", 1, "21 tiene 4 divisores: 1, 3, 7 y 21."], ["Primo", 0, "21 = 3 × 7."], ["Error", 0, "El programa es correcto."]],
+    "Un número primo tiene exactamente 2 divisores: el 1 y él mismo.", "¿21 se puede dividir entre 3?"),
+  T("Condición de primo", "Completa la condición de primo (c es la cantidad de divisores).",
+    ["Si ___ Entonces", '    Escribir "Primo"', "FinSi"],
+    [r`re:^c==?2$`, r`re:^2==?c$`], "c = 2",
+    "Primo es tener exactamente dos divisores.",
+    "En PSeInt se compara con =.", "¿Cuántos divisores tiene un primo?"),
+  M("¿Qué imprime?", "¿Qué números aparecen en pantalla? Elige todos.",
+    ["Para i <- 1 Hasta 20 Hacer", "    Si i MOD 3 = 0 Y i MOD 2 <> 0 Entonces", "        Escribir i", "    FinSi", "FinPara"],
+    [["3", 1, "Múltiplo de 3 e impar."], ["9", 1, "Múltiplo de 3 e impar."], ["15", 1, "Múltiplo de 3 e impar."],
+     ["6", 0, "6 es par."], ["12", 0, "12 es par."], ["18", 0, "18 es par."], ["1", 0, "1 no es múltiplo de 3."]],
+    "<> 0 en MOD 2 significa impar.", "Múltiplos de 3 que sean impares."),
+]),
+
+], [
+J("El Depurador Fantasma", [
+  ["¿Qué imprime?", ["a <- 2", "b <- a * 3", "a <- b - a", "Escribir a + b"],
+    [["10", 1, "b = 6, a = 6 - 2 = 4, y 4 + 6 = 10."], ["8", 0, "a cambia a 4 antes de sumar."], ["12", 0, "Revisa el nuevo valor de a."]]],
+  ["¿Qué imprime?", ["x <- 1", "Mientras x < 50 Hacer", "    x <- x * 2", "FinMientras", "Escribir x"],
+    [["64", 1, "1, 2, 4, 8, 16, 32, 64: el primero que ya no es menor que 50."], ["32", 0, "32 < 50, todavía da otra vuelta."], ["50", 0, "x nunca vale 50."]]],
+  ["¿Qué imprime c?", ["c <- 0", "Para i <- 1 Hasta 5 Hacer", "    Para j <- i Hasta 5 Hacer", "        c <- c + 1", "    FinPara", "FinPara", "Escribir c"],
+    [["15", 1, "El de adentro da 5, 4, 3, 2 y 1 vueltas: 15."], ["25", 0, "j no empieza siempre en 1: empieza en i."], ["10", 0, "Cuenta otra vez: 5 + 4 + 3 + 2 + 1."]]],
+]),
+J("La Hidra del SiNo", [
+  ["Con n = 0, ¿qué imprime?", ["Si n > 0 Entonces", '    Escribir "Positivo"', "SiNo", "    Si n < 0 Entonces", '        Escribir "Negativo"', "    SiNo", '        Escribir "Cero"', "    FinSi", "FinSi"],
+    [["Cero", 1, "0 no es mayor ni menor que 0."], ["Positivo", 0, "0 > 0 es falso."], ["Negativo", 0, "0 < 0 es falso."]]],
+  ["¿Cuál condición significa que x NO está entre 1 y 10?", ["Si ___ Entonces"],
+    [["x < 1 O x > 10", 1, "Está fuera si es menor que 1 o mayor que 10."], ["x < 1 Y x > 10", 0, "Ningún número es menor que 1 y mayor que 10 a la vez."], ["x >= 1 Y x <= 10", 0, "Esa es la condición de estar dentro."]]],
+  ["Con mes = 2, ¿qué imprime?", ["Segun mes Hacer", '    12, 1, 2: Escribir "Invierno"', '    3, 4, 5: Escribir "Primavera"', '    De Otro Modo: Escribir "Otra"', "FinSegun"],
+    [["Invierno", 1, "El 2 está en la lista 12, 1, 2."], ["Primavera", 0, "Primavera es 3, 4 y 5."], ["Otra", 0, "El 2 sí está en una lista."]]],
+]),
+J("El Acumulador Infinito", [
+  ["¿Qué pasa con este programa?", ["s <- 0", "i <- 1", "Mientras i <= 10 Hacer", "    s <- s + i", "FinMientras", "Escribir s"],
+    [["Nunca termina: falta i <- i + 1", 1, "i siempre vale 1, así que la condición nunca se vuelve falsa."], ["Imprime 55", 0, "Imprimiría 55 si i aumentara en cada vuelta."], ["Imprime 10", 0, "El ciclo nunca termina."]]],
+  ["¿Qué imprime?", ["p <- 1", "Para i <- 1 Hasta 4 Hacer", "    p <- p * 2", "FinPara", "Escribir p"],
+    [["16", 1, "2 × 2 × 2 × 2 = 16."], ["8", 0, "Son 4 vueltas, no 3."], ["6", 0, "Se multiplica, no se suma."]]],
+  ["¿Qué imprime c?", ["c <- 0", "Para i <- 1 Hasta 30 Hacer", "    Si i MOD 7 = 0 Entonces", "        c <- c + 1", "    FinSi", "FinPara", "Escribir c"],
+    [["4", 1, "7, 14, 21 y 28."], ["5", 0, "35 ya se pasa de 30."], ["30", 0, "c solo cuenta los múltiplos de 7."]]],
+]),
+J("La Matriz Rota", [
+  ["¿Qué imprime?", ["Dimension v[5]", "Para i <- 1 Hasta 5 Hacer", "    v[i] <- 10 - i", "FinPara", "Escribir v[3]"],
+    [["7", 1, "v[3] = 10 - 3 = 7."], ["3", 0, "3 es la posición."], ["8", 0, "Ese es v[2]."]]],
+  ["¿Cuál ciclo recorre Dimension v[8] completo sin salirse?", ["Dimension v[8]", "___", "    Escribir v[i]"],
+    [["Para i <- 1 Hasta 8 Hacer", 1, "Del 1 al 8, exacto."], ["Para i <- 0 Hasta 8 Hacer", 0, "v[0] no existe."], ["Para i <- 1 Hasta 9 Hacer", 0, "v[9] no existe."]]],
+  ["v tiene 5, 3, 8. ¿Qué imprime?", ["t <- v[1]", "v[1] <- v[3]", "v[3] <- t", "Escribir v[1], v[3]"],
+    [["85", 1, "Se intercambian la primera y la última casilla."], ["58", 0, "Se intercambiaron."], ["88", 0, "t guardó el 5 a tiempo."]]],
+]),
+J("El Glitch Final de PSeInt", [
+  ["¿Qué imprime?", ["Funcion r <- Triple(x)", "    r <- x * 3", "FinFuncion", "Escribir Triple(2) + Triple(3)"],
+    [["15", 1, "6 + 9 = 15."], ["5", 0, "Cada llamada multiplica por 3."], ["18", 0, "Triple(2) es 6, no 9."]]],
+  ["¿Qué imprime?", ["Funcion r <- F(n)", "    Si n <= 1 Entonces", "        r <- n", "    SiNo", "        r <- F(n - 1) + F(n - 2)", "    FinSi", "FinFuncion", "Escribir F(6)"],
+    [["8", 1, "0, 1, 1, 2, 3, 5, 8: F(6) = 8."], ["13", 0, "Ese es F(7)."], ["5", 0, "Ese es F(5)."]]],
+  ["¿Qué imprime?", ["Funcion Cambia(a Por Referencia,", "                b Por Referencia)", "    t <- a", "    a <- b", "    b <- t", "FinFuncion", "x <- 1", "y <- 2", "Cambia(x, y)", "Escribir x, y"],
+    [["21", 1, "Por Referencia, el intercambio sí cambia x y y."], ["12", 0, "Por Referencia, los cambios se quedan."], ["11", 0, "Se usa t para no perder el valor."]]],
+]),
+]);
+})();
+
+// ===================== C++ básico: unidades 8 a 12 (más difíciles)
+(function () {
+const { S, M, T, J, U, add, r } = window.__N2;
+add("cppb", "La plantilla, tipos, decisiones, ciclos, vectores, strings y funciones, con librerías normales. 100 niveles.", [
+
+U("Teclea tu código", "Ahora tú escribes: sintaxis exacta de C++.", [
+  T("La librería", "Completa el include para poder usar cout y cin.",
+    ["#include <___>", "using namespace std;"],
+    ["iostream"], "iostream",
+    "iostream trae cout (salida) y cin (entrada).",
+    "Sin #include <iostream> no existen cout ni cin.", "input/output stream."),
+  T("Imprime", "Completa para imprimir Hola.",
+    ['___ << "Hola";'],
+    ["cout", "std::cout"], "cout",
+    "cout es la salida a pantalla; << manda el texto hacia ella.",
+    "cout << algo; imprime algo.", "c de console, out de salida."),
+  T("Lee", "Completa el operador para leer la edad.",
+    ["int edad;", "cin ___ edad;"],
+    [">>"], ">>",
+    "Con cin las flechas apuntan hacia la variable: el dato entra a edad.",
+    "cout usa << y cin usa >>.", "Las flechas apuntan hacia donde va el dato."),
+  T("Declara y asigna", "Escribe la línea completa que declara un entero edad que vale 15 (con punto y coma).",
+    ["___", "cout << edad;"],
+    ["int edad = 15;", "int edad{15};", "int edad(15);"], "int edad = 15;",
+    "Tipo, nombre, = valor y punto y coma.",
+    "Toda instrucción en C++ termina en punto y coma.", "Empieza con int."),
+  M("¿Compila?", "¿Cuáles líneas compilan? Elige todas.",
+    ["#include <iostream>", "#include <string>", "using namespace std;"],
+    [["int x = 5;", 1, "Entero con valor entero."], ["double p = 2.5;", 1, "double guarda decimales."], ['string s = "hola";', 1, "string guarda texto entre comillas dobles."],
+     ['int y = "5";', 0, '"5" es texto, no se puede guardar en un int.'], ["cout >> x;", 0, "cout usa <<, no >>."], ['char c = "a";', 0, "Un char va con comillas simples: 'a'."]],
+    "Cada tipo acepta su clase de valor; las comillas dobles son para texto y las simples para un solo carácter.", "Revisa tipos, comillas y flechas."),
+  T("El incremento", "Completa la tercera parte del for.",
+    ["for (int i = 0; i < n; ___)", "    cout << i;"],
+    ["i++", "++i", "i += 1", "i = i + 1"], "i++",
+    "i++ suma 1 a i al final de cada vuelta.",
+    "for (inicio; condición; incremento)", "Hay que aumentar i."),
+  T("¿Es par?", "Completa la condición: imprime par si n es par.",
+    ['if (___) cout << "par";'],
+    ["n % 2 == 0", "0 == n % 2", "!(n % 2)"], "n % 2 == 0",
+    "% da el residuo; si al dividir entre 2 sobra 0, es par. Para comparar se usa ==.",
+    "En C++ se compara con == (un solo = es asignar).", "Usa % y ==."),
+  S("El punto y coma", "¿Qué pasa si quitas el ; de la primera línea?",
+    ["int x = 5", "cout << x;"],
+    [["Error de compilación", 1, "El compilador espera ; al final de cada instrucción y no deja correr el programa."],
+     ["Corre normal", 0, "C++ no adivina dónde termina la instrucción."],
+     ["Imprime 5", 0, "Ni siquiera compila."]],
+    "El error más común de principiante: olvidar el punto y coma.", "C++ es muy estricto."),
+  T("Imprime y salta", "Escribe la línea que imprime x y salta de línea.",
+    ["int x = 7;", "___"],
+    ["cout << x << endl;", r`cout << x << "\n";`, r`cout << x << '\n';`], "cout << x << endl;",
+    "endl (o \"\\n\") hace el salto de línea.",
+    "Se pueden encadenar varias cosas con <<.", "Termina con endl."),
+  T("Un vector", "Escribe la línea que crea un vector de 5 enteros llamado v.",
+    ["#include <vector>", "___"],
+    ["vector<int> v(5);", "vector<int> v(5, 0);"], "vector<int> v(5);",
+    "vector<int> es el tipo y (5) el tamaño; empieza lleno de ceros.",
+    "vector<tipo> nombre(tamaño);", "Usa paréntesis para el tamaño."),
+  M("Nombres válidos", "¿Cuáles nombres de variable son válidos? Elige todos.",
+    ["// int ??? = 0;"],
+    [["edad", 1, "Solo letras."], ["_total", 1, "Puede empezar con guion bajo."], ["suma2", 1, "Los números se permiten después de la primera letra."],
+     ["2suma", 0, "No puede empezar con número."], ["mi edad", 0, "No puede tener espacios."], ["int", 0, "int es una palabra reservada."]],
+    "Un nombre empieza con letra o _, sin espacios ni palabras reservadas.", "Revisa la primera letra y los espacios."),
+  T("Mientras sea positivo", "Completa: repetir mientras x sea positivo.",
+    ["while (___) {", "    x = x - 3;", "}"],
+    ["x > 0", "0 < x"], "x > 0",
+    "Positivo significa mayor que cero.",
+    "while repite mientras la condición sea verdadera.", "Mayor que cero."),
+  T("Lee dos", "Escribe la línea que lee dos enteros a y b.",
+    ["int a, b;", "___"],
+    ["cin >> a >> b;"], "cin >> a >> b;",
+    "Con cin se pueden encadenar varias lecturas.",
+    "cin >> a >> b; lee primero a y luego b.", "Igual que con cout, pero con >>."),
+  S("División entera", "¿Qué imprime?",
+    ["cout << 7 / 2;"],
+    [["3", 1, "7 y 2 son enteros: la división entera corta los decimales."], ["3.5", 0, "Para 3.5 uno de los dos tendría que ser decimal: 7.0 / 2."], ["4", 0, "No redondea, corta."]],
+    "Entero entre entero da entero (se corta la parte decimal).", "Los dos son int."),
+  T("El final", "Completa la última línea de main.",
+    ["int main() {", "    // ...", "    return ___;", "}"],
+    ["0"], "0",
+    "return 0 avisa que el programa terminó bien.",
+    "main termina con return 0;", "Cero significa todo bien."),
+]),
+
+U("Expresiones y trampas", "Lo que el compilador hace aunque tú no lo esperes.", [
+  S("Divide y multiplica", "¿Qué imprime?",
+    ["cout << 10 / 4 * 4;"],
+    [["8", 1, "10 / 4 = 2 (entera) y 2 × 4 = 8."], ["10", 0, "Se pierden los decimales al dividir enteros."], ["2", 0, "Todavía falta multiplicar por 4."]],
+    "Con enteros, dividir y luego multiplicar no siempre regresa al número original.", "Primero 10 / 4."),
+  S("Ahora con punto", "¿Qué imprime?",
+    ["cout << 10 / 4.0;"],
+    [["2.5", 1, "4.0 es double, así que la división es con decimales."], ["2", 0, "Con 4.0 ya no es división entera."], ["3", 0, "No redondea."]],
+    "Si uno de los dos es decimal, el resultado es decimal.", "Fíjate en el 4.0."),
+  S("Residuo y orden", "¿Qué imprime?",
+    ["cout << 17 % 5 + 2 * 3;"],
+    [["8", 1, "17 % 5 = 2, 2 × 3 = 6, y 2 + 6 = 8."], ["21", 0, "% y * van antes que +."], ["14", 0, "17 % 5 es el residuo: 2."]],
+    "% tiene la misma prioridad que * y /.", "Resuelve % y * primero."),
+  M("Dos y medio", "¿Cuáles dan 2.5? Elige todas.",
+    ["int a = 5, b = 2;"],
+    [["5 / 2.0", 1, "2.0 es decimal."], ["5.0 / 2", 1, "5.0 es decimal."], ["(double)a / b", 1, "Se convierte a antes de dividir."],
+     ["5 / 2", 0, "Entero entre entero: 2."], ["(double)(a / b)", 0, "Primero divide enteros (2) y luego convierte: 2.0."], ["a % b", 0, "Eso es el residuo: 1."]],
+    "La conversión a double debe hacerse antes de dividir.", "¿Cuándo se convierte?"),
+  S("Más más", "¿Qué imprime?",
+    ["int x = 5;", "x++;", "++x;", "cout << x;"],
+    [["7", 1, "Cada uno suma 1: 5 → 6 → 7."], ["6", 0, "Las dos líneas suman."], ["5", 0, "++ sí cambia la variable."]],
+    "x++ y ++x suman 1 a x.", "Cuenta los incrementos."),
+  S("Después o antes", "¿Qué imprime?",
+    ["int x = 5;", "int y = x++ + 1;", 'cout << x << " " << y;'],
+    [["6 6", 1, "x++ usa el 5 y después incrementa: y = 5 + 1 = 6, y x queda en 6."], ["6 7", 0, "x++ entrega el valor viejo (5)."], ["5 6", 0, "x sí aumenta después."]],
+    "x++ usa el valor y luego suma; ++x suma y luego usa el valor.", "x++ entrega 5."),
+  T("Promedio con decimales", "Completa para que prom tenga decimales (suma y n son int).",
+    ["int suma = 17, n = 4;", "double prom = ___;"],
+    ["(double)suma / n", "suma / (double)n", "1.0 * suma / n", "suma * 1.0 / n", "double(suma) / n", "static_cast<double>(suma) / n", "(double)suma / (double)n"], "(double)suma / n",
+    "Convertir uno de los dos a double antes de dividir da 4.25.",
+    "suma / n con enteros da 4 aunque lo guardes en double.", "Convierte suma a double."),
+  S("Se pasó", "En la práctica, con g++, ¿qué imprime?",
+    ["int x = 2147483647;", "x = x + 1;", "cout << x;"],
+    [["-2147483648", 1, "int llega hasta 2147483647; al pasarse da la vuelta al negativo. Es un desbordamiento (overflow) y hay que evitarlo con long long."],
+     ["2147483648", 0, "Ese número ya no cabe en un int."],
+     ["Error de compilación", 0, "Compila; el problema aparece al correr."]],
+    "Un int llega hasta unos 2 mil millones; para más, usa long long.", "¿Cuál es el máximo de un int?"),
+  M("Con a = 3 y b = 7", "¿Cuáles condiciones son verdaderas? Elige todas.",
+    ["int a = 3, b = 7;"],
+    [["a < b && b < 10", 1, "Las dos se cumplen."], ["a > b || b == 7", 1, "Con || basta una."], ["a % 2 == 1 && b % 2 == 1", 1, "Los dos son impares."],
+     ["b / a == 2", 1, "7 / 3 = 2 en división entera."], ["!(a == 3)", 0, "a == 3 es verdadero y ! lo invierte."], ["a * b > 21", 0, "3 × 7 = 21, y 21 > 21 es falso."]],
+    "&& es Y, || es O y ! es NO.", "Evalúa cada parte."),
+  S("La trampa del =", "¿Qué imprime?",
+    ["int x = 0;", "if (x = 5) cout << \"SI\";", "else cout << \"NO\";"],
+    [["SI", 1, "x = 5 asigna 5 a x, y 5 cuenta como verdadero. Querías escribir ==."], ["NO", 0, "Parece que compara, pero un solo = asigna."], ["Error", 0, "Compila (con una advertencia)."]],
+    "= asigna y == compara. Confundirlos es un error clásico.", "¿Cuántos = hay?"),
+  T("Arréglalo", "Escribe el operador correcto para comparar.",
+    ["if (x ___ 5) cout << \"SI\";"],
+    ["=="], "==",
+    "Doble igual compara sin cambiar x.",
+    "== compara.", "Dos signos de igual."),
+  S("Letras que suman", "¿Qué imprime?",
+    ["char c = 'A';", "c = c + 2;", "cout << c;"],
+    [["C", 1, "Los char son números por dentro: A + 2 es C."], ["A2", 0, "No se pega texto: se suma al código."], ["67", 0, "c sigue siendo char, así que se imprime como letra."]],
+    "Cada letra tiene un código numérico (ASCII); las letras van en orden.", "A, B, C..."),
+  S("El código de la a", "¿Qué imprime?",
+    ["cout << (int)'a';"],
+    [["97", 1, "En ASCII, la 'a' minúscula es 97."], ["65", 0, "65 es la 'A' mayúscula."], ["a", 0, "(int) la convierte a número."]],
+    "'A' = 65 y 'a' = 97.", "Minúscula."),
+  M("¿Valen true?", "¿Cuáles expresiones son verdaderas? Elige todas.",
+    ["// true o false"],
+    [["5 > 3", 1, "Obvio."], ["10 % 3 == 1", 1, "10 entre 3 sobra 1."], ["'b' - 'a' == 1", 1, "Las letras son consecutivas."], ["7 / 2 == 3", 1, "División entera."],
+     ["3 / 2 == 1.5", 0, "3 / 2 = 1 con enteros."], ["2 + 2 == 5", 0, "No."]],
+    "Revisa siempre si una división es entera.", "Cuidado con las divisiones."),
+  T("Un número grande", "Escribe la declaración de un long long llamado total que empieza en 0.",
+    ["___", "for (int i = 0; i < n; i++) total += v[i];"],
+    ["long long total = 0;", "long long int total = 0;", "long long total{0};", "long long total(0);"], "long long total = 0;",
+    "long long guarda números de hasta unos 9 trillones (9·10^18).",
+    "Para sumas grandes, usa long long.", "Son dos palabras long."),
+]),
+
+U("Ciclos y patrones", "for, while, break, continue y figuras.", [
+  S("De tres en tres", "¿Qué imprime?",
+    ["for (int i = 0; i < 10; i += 3)", '    cout << i << " ";'],
+    [["0 3 6 9", 1, "0, 3, 6 y 9; el 12 ya no cumple i < 10."], ["0 3 6 9 12", 0, "12 < 10 es falso."], ["3 6 9", 0, "Empieza en 0."]],
+    "i += 3 avanza de 3 en 3.", "Empieza en 0."),
+  S("Estrellas", "¿Cuántas estrellas imprime?",
+    ["for (int i = 0; i < 3; i++)", "    for (int j = 0; j < i; j++)", '        cout << "*";'],
+    [["3", 1, "Con i = 0 ninguna, con i = 1 una, con i = 2 dos: 0 + 1 + 2 = 3."], ["9", 0, "j no siempre llega a 3: llega a i."], ["6", 0, "Revisa cuántas da cada vuelta de i."]],
+    "Si el ciclo de adentro depende de i, cada vuelta es distinta.", "j < i."),
+  T("El triángulo", "Completa para que la fila i tenga i estrellas.",
+    ["for (int i = 1; i <= 4; i++) {", "    for (int j = 1; j <= ___; j++)", '        cout << "*";', "    cout << endl;", "}"],
+    ["i"], "i",
+    "Si j llega hasta i, la fila 1 tiene una estrella, la 2 tiene dos, etcétera.",
+    "Los patrones de triángulo usan el contador de afuera como límite del de adentro.", "Depende de la fila."),
+  S("break", "¿Qué imprime?",
+    ["for (int i = 1; i <= 10; i++) {", "    if (i == 4) break;", "    cout << i;", "}"],
+    [["123", 1, "Al llegar a 4, break sale del ciclo antes de imprimir."], ["1234", 0, "break va antes del cout."], ["12345678910", 0, "break corta el ciclo."]],
+    "break sale del ciclo inmediatamente.", "¿Qué pasa con i = 4?"),
+  S("continue", "¿Qué imprime?",
+    ["for (int i = 1; i <= 6; i++) {", "    if (i % 2 == 0) continue;", "    cout << i;", "}"],
+    [["135", 1, "Con los pares, continue salta al siguiente i sin imprimir."], ["246", 0, "Se saltan los pares."], ["1", 0, "continue no termina el ciclo, solo salta esa vuelta."]],
+    "continue salta el resto de la vuelta actual.", "Los pares se saltan."),
+  M("Cinco números", "¿Cuáles imprimen exactamente 5 números? Elige todos.",
+    ["// ¿cuántas vueltas da cada uno?"],
+    [["for (int i = 0; i < 5; i++)", 1, "0 a 4."], ["for (int i = 1; i <= 5; i++)", 1, "1 a 5."], ["for (int i = 10; i > 5; i--)", 1, "10, 9, 8, 7, 6."], ["for (int i = 2; i <= 10; i += 2)", 1, "2, 4, 6, 8, 10."],
+     ["for (int i = 0; i <= 5; i++)", 0, "0 a 5 son seis."], ["for (int i = 1; i < 5; i++)", 0, "1 a 4 son cuatro."]],
+    "Cuidado con < contra <=: cambian una vuelta.", "Escribe los valores."),
+  S("Cuenta dígitos", "¿Qué imprime?",
+    ["int n = 1234, c = 0;", "while (n > 0) {", "    n /= 10;", "    c++;", "}", "cout << c;"],
+    [["4", 1, "1234 → 123 → 12 → 1 → 0: cuatro divisiones."], ["10", 0, "c cuenta divisiones, no suma."], ["3", 0, "También cuenta la de 1 a 0."]],
+    "Dividir entre 10 quita el último dígito.", "Cuenta las divisiones."),
+  T("do-while", "Completa: pedir x otra vez mientras sea negativo.",
+    ["do {", "    cin >> x;", "} while (___);"],
+    ["x < 0", "0 > x"], "x < 0",
+    "do-while repite mientras la condición sea verdadera; aquí, mientras x sea negativo.",
+    "do-while siempre da al menos una vuelta.", "Negativo es menor que cero."),
+  S("Gauss", "¿Qué imprime?",
+    ["int s = 0;", "for (int i = 1; i <= 100; i++) s += i;", "cout << s;"],
+    [["5050", 1, "1 + 2 + ... + 100 = 100 × 101 / 2 = 5050."], ["100", 0, "Se acumulan todos."], ["10000", 0, "Eso es 100 × 100."]],
+    "La suma de 1 a n es n(n+1)/2.", "Fórmula de Gauss."),
+  S("Hacia atrás", "¿Qué imprime?",
+    ["for (int i = 5; i > 0; i -= 2)", "    cout << i;"],
+    [["531", 1, "5, 3, 1; luego i = -1 ya no es mayor que 0."], ["54321", 0, "Baja de 2 en 2."], ["5310", 0, "0 > 0 es falso."]],
+    "Un for también puede ir hacia atrás.", "Resta 2 cada vez."),
+  M("El patrón", "¿Qué renglones aparecen? Elige todos.",
+    ["for (int i = 1; i <= 4; i++) {", "    for (int j = 1; j <= i; j++) cout << j;", "    cout << endl;", "}"],
+    [["1", 1, "Fila 1."], ["12", 1, "Fila 2."], ["123", 1, "Fila 3."], ["1234", 1, "Fila 4."], ["21", 0, "Siempre cuenta hacia arriba."], ["111", 0, "Se imprime j, no i."]],
+    "En el patrón se imprime j, que va de 1 a i.", "¿Qué se imprime, i o j?"),
+  T("Teclea el for completo", "Escribe en una línea el for que imprime del 1 al 10, cada número en su línea. Usa i.",
+    ["___"],
+    [r`re:^for\(inti=1;(i<=10|i<11);(i\+\+|\+\+i|i\+=1)\)\{?cout<<i<<(endl|"\\n"|'\\n');\}?$`], "for (int i = 1; i <= 10; i++) cout << i << endl;",
+    "Inicio en 1, condición hasta 10, incremento, y el cout con salto de línea.",
+    "for (inicio; condición; incremento) instrucción;", "No olvides el endl ni el punto y coma."),
+  S("Al revés del revés", "¿Qué pasa?",
+    ["for (int i = 0; i < 10; i--)", "    cout << i;"],
+    [["Se vuelve un ciclo infinito (o casi)", 1, "i baja: 0, -1, -2... y siempre es menor que 10."], ["Da 10 vueltas", 0, "i-- resta en lugar de sumar."], ["No da ninguna vuelta", 0, "0 < 10 es verdadero desde el inicio."]],
+    "Si el contador se aleja de la condición de salida, el ciclo no termina.", "¿i sube o baja?"),
+  S("Múltiplos de 7", "¿Qué imprime?",
+    ["int c = 0;", "for (int i = 1; i <= 50; i++)", "    if (i % 7 == 0) c++;", "cout << c;"],
+    [["7", 1, "7, 14, 21, 28, 35, 42 y 49."], ["8", 0, "56 ya se pasa de 50."], ["50", 0, "c solo cuenta los múltiplos."]],
+    "Del 1 al n hay n / 7 múltiplos de 7 (división entera).", "50 / 7."),
+  T("Mientras tenga dígitos", "Completa la condición del while.",
+    ["while (___) {", "    suma += n % 10;", "    n /= 10;", "}"],
+    ["n > 0", "0 < n", "n != 0", "n"], "n > 0",
+    "Mientras n sea mayor que 0 todavía le quedan dígitos.",
+    "Este ciclo es la base para trabajar con dígitos.", "¿Cuándo se acaban los dígitos?"),
+]),
+
+U("Vectores y strings a fondo", "push_back, size, recorridos, sort y texto.", [
+  S("Valor más tamaño", "¿Qué imprime?",
+    ["vector<int> v = {4, 8, 15};", "cout << v[1] + v.size();"],
+    [["11", 1, "v[1] es 8 (los índices empiezan en 0) y v.size() es 3."], ["7", 0, "v[1] no es 4: v[0] es 4."], ["18", 0, "v[1] + 3, no v[2] + 3."]],
+    "En C++ los índices empiezan en 0.", "v[0] = 4."),
+  T("Agrega al final", "Completa para agregar el 7 al final del vector.",
+    ["vector<int> v;", "v.___(7);"],
+    ["push_back", "emplace_back"], "push_back",
+    "push_back mete un elemento al final y el vector crece.",
+    "push_back agrega; pop_back quita el último.", "Empujar atrás."),
+  S("Mete y saca", "¿Qué imprime?",
+    ["vector<int> v = {1, 2, 3};", "v.push_back(10);", "v.pop_back();", "v.push_back(5);", "cout << v.back();"],
+    [["5", 1, "Entra 10, sale 10, entra 5: el último es 5."], ["10", 0, "pop_back quitó el 10."], ["3", 0, "Después del 3 entró el 5."]],
+    "back() regresa el último elemento.", "Sigue el vector paso a paso."),
+  M("Recorridos seguros", "¿Cuáles recorren todo v sin salirse? Elige todos.",
+    ["vector<int> v = {3, 1, 4};"],
+    [["for (int i = 0; i < v.size(); i++)", 1, "De 0 a size - 1."], ["for (int x : v)", 1, "El for de rango recorre todos."], ["for (int i = v.size() - 1; i >= 0; i--)", 1, "Del último al primero."],
+     ["for (int i = 1; i <= v.size(); i++)", 0, "v[3] no existe y v[0] se salta."], ["for (int i = 0; i <= v.size(); i++)", 0, "Llega a v[3], que no existe."]],
+    "Los índices válidos van de 0 a size() - 1.", "¿El último índice es size() o size() - 1?"),
+  S("Tamaño y letra", "¿Qué imprime?",
+    ['string s = "programa";', "cout << s.size() << s[0];"],
+    [["8p", 1, "programa tiene 8 letras y s[0] es la primera."], ["8r", 0, "s[0] es la primera letra."], ["7p", 0, "Cuenta otra vez: p-r-o-g-r-a-m-a."]],
+    "Un string se comporta como un vector de letras.", "Cuenta las letras."),
+  T("Cuenta las a", "Completa para contar las letras a.",
+    ["for (int i = 0; i < s.size(); i++)", "    if (s[i] == ___) c++;"],
+    ["'a'", "97"], "'a'",
+    "Una sola letra (char) va entre comillas simples.",
+    "s[i] es un char; se compara con 'a', no con \"a\".", "Comillas simples."),
+  S("Sumar texto", "¿Qué imprime?",
+    ['string a = "12", b = "3";', "cout << a + b;"],
+    [["123", 1, "Con strings, + pega el texto."], ["15", 0, "No son números, son texto."], ["Error", 0, "Se pueden sumar strings."]],
+    "Con string, + concatena (pega).", "Son strings."),
+  S("Ordenar", "¿Qué imprime?",
+    ["vector<int> v = {5, 1, 4};", "sort(v.begin(), v.end());", "cout << v[0] << v[2];"],
+    [["15", 1, "Ordenado queda 1, 4, 5."], ["54", 0, "sort ordena de menor a mayor."], ["51", 0, "Después de sort, v[0] es el menor."]],
+    "sort(v.begin(), v.end()) ordena de menor a mayor.", "Ordena primero."),
+  M("¿Qué queda?", "¿Qué valores quedan en v? Elige todos.",
+    ["vector<int> v = {3, 6, 9, 12};", "for (int &x : v) x /= 3;"],
+    [["1", 1, "3 / 3."], ["2", 1, "6 / 3."], ["3", 1, "9 / 3."], ["4", 1, "12 / 3."], ["6", 0, "Se dividió entre 3."], ["12", 0, "Con & sí se modifica el vector."]],
+    "Con int &x el for de rango modifica los elementos; sin & solo modifica copias.", "Fíjate en el &."),
+  T("De mayor a menor", "Completa para ordenar de mayor a menor.",
+    ["sort(v.begin(), v.end(), ___);"],
+    ["greater<int>()", "greater<>()"], "greater<int>()",
+    "greater<int>() le dice a sort que el mayor va primero.",
+    "sort acepta un tercer dato que dice cómo comparar.", "Lo contrario de less."),
+  S("Mayúscula", "¿Qué imprime?",
+    ['string s = "hola";', "s[0] = toupper(s[0]);", "cout << s;"],
+    [["Hola", 1, "toupper convierte la h en H; las demás no cambian."], ["HOLA", 0, "Solo se cambió s[0]."], ["hola", 0, "s[0] sí cambió."]],
+    "toupper y tolower (de <cctype>) cambian una letra.", "Solo la primera."),
+  S("Al revés", "¿Qué imprime?",
+    ['string s = "abc";', "reverse(s.begin(), s.end());", "cout << s;"],
+    [["cba", 1, "reverse invierte el orden."], ["abc", 0, "reverse sí cambia s."], ["cab", 0, "Se invierte completo."]],
+    "reverse (de <algorithm>) invierte vectores y strings.", "Invierte."),
+  T("Línea completa", "Escribe la línea que lee un nombre con espacios en la variable nombre.",
+    ["string nombre;", "___"],
+    ["getline(cin, nombre);"], "getline(cin, nombre);",
+    "cin >> nombre se detiene en el primer espacio; getline lee toda la línea.",
+    "Para texto con espacios, usa getline.", "get line."),
+  M("Hola mundo", "Con s = \"Hola mundo\", ¿cuáles son verdad? Elige todas.",
+    ['string s = "Hola mundo";'],
+    [["s.size() vale 10", 1, "Contando el espacio."], ["s[5] es 'm'", 1, "H0 o1 l2 a3 espacio4 m5."], ['s.find("mundo") vale 5', 1, "mundo empieza en la posición 5."],
+     ["s[0] es 'o'", 0, "s[0] es 'H'."], ["s.size() vale 9", 0, "El espacio también cuenta."]],
+    "El espacio es un carácter más.", "Cuenta desde 0, con el espacio."),
+]),
+
+U("Funciones y problemas completos", "return, referencias, recursión y programas.", [
+  S("Doble del doble", "¿Qué imprime?",
+    ["int doble(int x) { return x * 2; }", "", "cout << doble(doble(5));"],
+    [["20", 1, "doble(5) = 10 y doble(10) = 20."], ["10", 0, "Se llama dos veces."], ["25", 0, "Multiplica por 2."]],
+    "Se puede pasar el resultado de una función a otra.", "Primero la de adentro."),
+  T("El encabezado", "Escribe el encabezado de esPar: recibe un int n y regresa bool.",
+    ["___ {", "    return n % 2 == 0;", "}"],
+    [r`re:^boolesPar\(intn\)\{?$`], "bool esPar(int n)",
+    "Tipo que regresa, nombre y parámetros entre paréntesis.",
+    "tipo nombre(parámetros)", "Regresa bool."),
+  S("Copia", "¿Qué imprime?",
+    ["void f(int x) { x = 10; }", "", "int a = 1;", "f(a);", "cout << a;"],
+    [["1", 1, "f recibe una copia; cambiar x no cambia a."], ["10", 0, "Eso pasaría con int &x."], ["Error", 0, "Es válido."]],
+    "Por valor, la función trabaja con una copia.", "Sin &."),
+  S("Referencia", "¿Qué imprime?",
+    ["void f(int &x) { x = 10; }", "", "int a = 1;", "f(a);", "cout << a;"],
+    [["10", 1, "Con &, x es otro nombre para a."], ["1", 0, "Con & sí se modifica."], ["Error", 0, "Es válido."]],
+    "Con & la función modifica la variable original.", "Fíjate en el &."),
+  M("¿Regresan algo?", "¿Cuáles funciones regresan un valor? Elige todas.",
+    ["// encabezados"],
+    [["int suma(int a, int b)", 1, "Regresa int."], ["double area(double r)", 1, "Regresa double."], ["bool esPar(int n)", 1, "Regresa bool."],
+     ["void saluda()", 0, "void no regresa nada."], ["void imprime(int x)", 0, "void no regresa nada."]],
+    "void significa que la función no regresa valor.", "Busca void."),
+  T("Intercambio", "Completa el intercambio con referencias.",
+    ["void cambia(int &a, int &b) {", "    int t = a;", "    a = b;", "    ___;", "}"],
+    ["b = t"], "b = t",
+    "b recibe el valor original de a, que se guardó en t.",
+    "Con & el intercambio sí afecta a las variables originales.", "¿Dónde está el valor viejo de a?"),
+  S("Recursión", "¿Qué imprime?",
+    ["int f(int n) {", "    if (n == 0) return 0;", "    return n + f(n - 1);", "}", "", "cout << f(4);"],
+    [["10", 1, "4 + 3 + 2 + 1 + 0 = 10."], ["24", 0, "Se suma, no se multiplica."], ["4", 0, "La función se llama a sí misma."]],
+    "Recursión: caso base y llamada con un problema más chico.", "Desarrolla f(4)."),
+  S("Sin caso base", "¿Qué pasa con f(3)?",
+    ["int f(int n) {", "    return n + f(n - 1);", "}"],
+    [["Se llama sin fin hasta que el programa truena", 1, "Sin caso base nunca se detiene y la pila se desborda (RTE)."], ["Regresa 6", 0, "Para eso necesita detenerse en 0."], ["Regresa 3", 0, "Siempre vuelve a llamarse."]],
+    "Toda recursión necesita un caso base.", "¿Dónde se detiene?"),
+  M("Llamadas válidas", "Con int suma(int a, int b), ¿cuáles compilan? Elige todas.",
+    ["int suma(int a, int b) { return a + b; }"],
+    [["suma(2, 3);", 1, "Válida aunque no se use el resultado."], ["int x = suma(1, 2);", 1, "Se guarda el resultado."], ["cout << suma(4, suma(1, 1));", 1, "Llamada dentro de llamada."],
+     ["suma(2);", 0, "Faltan datos."], ["suma = 5;", 0, "Una función no se asigna."]],
+    "Hay que pasar exactamente los datos que pide la función.", "Cuenta los datos."),
+  T("El mayor", "Escribe la línea return que regresa el mayor entre a y b.",
+    ["int mayor(int a, int b) {", "    ___", "}"],
+    [r`re:^return\(?a>=?b\)?\?a:b;$`, r`re:^return\(?b<=?a\)?\?a:b;$`, r`re:^return\(?a<=?b\)?\?b:a;$`, "return max(a, b);"], "return a > b ? a : b;",
+    "El operador ? : elige un valor según la condición; también existe max(a, b).",
+    "condición ? valor_si : valor_no", "Puedes usar max."),
+  S("Vocales", "¿Qué imprime?",
+    ['string s = "murcielago";', "int k = 0;", "for (char c : s)", "    if (c == 'a' || c == 'e' || c == 'i' ||", "        c == 'o' || c == 'u') k++;", "cout << k;"],
+    [["5", 1, "u, i, e, a, o: murciélago tiene las cinco vocales."], ["4", 0, "Cuenta otra vez."], ["10", 0, "10 son todas las letras."]],
+    "|| permite revisar varias opciones.", "m-u-r-c-i-e-l-a-g-o."),
+  S("Factorial que se pasa", "Con g++, ¿qué imprime?",
+    ["int f = 1;", "for (int i = 1; i <= 13; i++) f *= i;", "cout << f;"],
+    [["1932053504 (se desbordó)", 1, "13! = 6227020800 no cabe en int. Con long long saldría bien."], ["6227020800", 0, "Ese es el valor real, pero no cabe en un int."], ["Error de compilación", 0, "Compila; el error es al correr."]],
+    "Los factoriales crecen muy rápido: desde 13! ya no caben en int.", "¿Cabe en int?"),
+  T("Función completa", "Escribe la función cuadrado completa: recibe int x y regresa x * x.",
+    ["___", "", "int main() { cout << cuadrado(4); }"],
+    [r`re:^intcuadrado\(intx\)\{return\(?x\*x\)?;\}$`], "int cuadrado(int x) {\n    return x * x;\n}",
+    "Encabezado, llave, return con punto y coma y llave de cierre.",
+    "Una función: tipo nombre(parámetros) { return valor; }", "Tres líneas.", 3),
+  M("Cuenta pares", "Programa: leer n números y decir cuántos son pares. ¿Qué piezas necesita? Elige todas.",
+    ["// leer n números, contar pares"],
+    [["cin >> n;", 1, "Saber cuántos son."], ["int pares = 0;", 1, "El contador empieza en 0."], ["for (int i = 0; i < n; i++)", 1, "Repetir n veces."], ["if (x % 2 == 0) pares++;", 1, "Contar los pares."],
+     ["if (x / 2 == 0) pares++;", 0, "x / 2 == 0 solo pasa con 0 y 1; para par se usa %."], ["int pares = 1;", 0, "Contaría uno de más."]],
+    "Leer, inicializar, repetir, decidir y contar.", "Piensa en el orden."),
+]),
+
+], [
+J("El Compilador Furioso", [
+  ["¿Cuál línea compila?", ["// elige la correcta"],
+    [['cout << "Hola" << endl;', 1, "Todo en orden."], ['cout << "Hola" << endl', 0, "Falta el punto y coma."], ['Cout << "Hola";', 0, "C++ distingue mayúsculas: es cout."]]],
+  ["¿Cuál lee x correctamente?", ["int x;"],
+    [["cin >> x;", 1, "cin con >>."], ["cin << x;", 0, "Las flechas van hacia la variable: >>."], ["cin >> x", 0, "Falta el punto y coma."]]],
+  ["¿Cuál for está bien escrito?", ["// recorrer de 0 a n - 1"],
+    [["for (int i = 0; i < n; i++)", 1, "Separado con punto y coma."], ["for (int i = 0, i < n, i++)", 0, "Las partes se separan con ;"], ["for (i < n)", 0, "Faltan el inicio y el incremento."]]],
+]),
+J("La Trampa del Entero", [
+  ["¿Qué imprime?", ["cout << 9 / 2 * 2;"],
+    [["8", 1, "9 / 2 = 4 y 4 × 2 = 8."], ["9", 0, "Se pierde el decimal."], ["4", 0, "Falta multiplicar."]]],
+  ["¿Qué imprime?", ["double d = 9 / 2;", "cout << d;"],
+    [["4", 1, "9 / 2 se calcula con enteros (4) antes de guardarse en d."], ["4.5", 0, "Para 4.5 haría falta 9.0 / 2."], ["5", 0, "No redondea."]]],
+  ["¿Qué imprime?", ["cout << 2 + 3 * 4 % 5;"],
+    [["4", 1, "3 × 4 = 12, 12 % 5 = 2, 2 + 2 = 4."], ["0", 0, "La suma va al final."], ["5", 0, "Primero * y %, de izquierda a derecha."]]],
+]),
+J("El Ciclo Sin Fin", [
+  ["¿Cuántas vueltas da?", ["for (int i = 0; i < 20; i += 4)", "    cout << i;"],
+    [["5", 1, "0, 4, 8, 12 y 16."], ["4", 0, "Te faltó el 0."], ["20", 0, "Avanza de 4 en 4."]]],
+  ["¿Qué imprime?", ["for (int i = 1; ; i++) {", "    if (i * i > 30) break;", "    cout << i;", "}"],
+    [["12345", 1, "6 × 6 = 36 > 30 y se sale antes de imprimir el 6."], ["123456", 0, "El 6 no se imprime."], ["123", 0, "4 × 4 = 16 y 5 × 5 = 25 todavía no pasan de 30."]]],
+  ["¿Cuántas vueltas da con n = 7?", ["while (n != 1) {", "    n = n / 2;", "    c++;", "}"],
+    [["2", 1, "7 → 3 → 1."], ["3", 0, "7 / 2 = 3 (entera)."], ["Ciclo infinito", 0, "Llega a 1."]]],
+]),
+J("El Vector Fantasma", [
+  ["¿Qué pasa con v[3]?", ["vector<int> v = {2, 4, 6};", "cout << v[3];"],
+    [["Se sale del vector: solo existen v[0], v[1] y v[2]", 1, "v[3] no existe; puede imprimir basura o tronar."], ["Imprime 6", 0, "6 es v[2]."], ["Imprime 0", 0, "No hay garantía de nada: es un error."]]],
+  ["¿Qué imprime?", ["vector<int> v(3);", "v.push_back(1);", "v.push_back(2);", "cout << v.size();"],
+    [["5", 1, "Empieza con 3 elementos y se agregan 2."], ["2", 0, "Los 3 ceros iniciales cuentan."], ["3", 0, "push_back agrega."]]],
+  ["¿Qué imprime?", ['string s = "abc";', 's += "d";', "cout << s.size();"],
+    [["4", 1, "abcd."], ["3", 0, "+= agrega la d."], ["1", 0, "Es el tamaño de todo el texto."]]],
+]),
+J("El Señor de las Funciones", [
+  ["¿Qué imprime?", ["int f(int x) { return x * x + 1; }", "cout << f(f(1));"],
+    [["5", 1, "f(1) = 2 y f(2) = 5."], ["2", 0, "Falta la segunda llamada."], ["4", 0, "Recuerda el + 1."]]],
+  ["¿Qué imprime?", ["void g(int &a) { a *= 3; }", "int x = 4;", "g(x);", "g(x);", "cout << x;"],
+    [["36", 1, "4 × 3 = 12 y 12 × 3 = 36."], ["12", 0, "Se llama dos veces."], ["4", 0, "Con & sí cambia."]]],
+  ["¿Qué imprime?", ["int p(int b, int e) {", "    if (e == 0) return 1;", "    return b * p(b, e - 1);", "}", "cout << p(2, 5);"],
+    [["32", 1, "2 elevado a la 5."], ["10", 0, "Se multiplica 5 veces el 2."], ["25", 0, "Eso es 5 al cuadrado."]]],
+]),
+]);
+})();
+
+// ===================== C++ competitivo: unidades 8 a 12 (más difíciles)
+(function () {
+const { S, M, T, J, U, add, r } = window.__N2;
+add("cppc", "Complejidad, STL, técnicas, matemáticas, grafos y programación dinámica para concursos. 100 niveles.", [
+
+U("Complejidad y límites", "Antes de programar: ¿alcanza el tiempo y la memoria?", [
+  S("¿Alcanza?", "n = 10^5 y tienes 1 segundo. ¿Alcanza un O(n²)?",
+    ["for (int i = 0; i < n; i++)", "    for (int j = 0; j < n; j++)", "        // ..."],
+    [["No: son 10^10 operaciones; da TLE", 1, "Una computadora hace unas 10^8 operaciones por segundo; 10^10 tarda unos 100 segundos."], ["Sí, sobra tiempo", 0, "10^5 × 10^5 = 10^10."], ["Sí, si usas long long", 0, "El tipo no cambia la cantidad de operaciones."]],
+    "Regla práctica: unas 10^8 operaciones simples por segundo.", "Multiplica n por n."),
+  M("Con n = 10^6", "¿Qué complejidades pasan en 1 segundo? Elige todas.",
+    ["// n = 1 000 000"],
+    [["O(n)", 1, "10^6 operaciones."], ["O(n log n)", 1, "Unas 2·10^7."], ["O(1)", 1, "Constante."],
+     ["O(n²)", 0, "10^12."], ["O(n·√n)", 0, "10^9: demasiado justo."], ["O(2^n)", 0, "Imposible."]],
+    "Con n hasta 10^6, busca O(n) u O(n log n).", "Calcula cada una con n = 10^6."),
+  S("La suma grande", "Sumas 10^5 números de hasta 10^9. ¿Qué tipo usas para la suma?",
+    ["??? suma = 0;", "for (int x : v) suma += x;"],
+    [["long long", 1, "La suma puede llegar a 10^14; int solo llega a unos 2·10^9."], ["int", 0, "Se desborda."], ["short", 0, "short es todavía más chico."]],
+    "Si el resultado puede pasar de 2·10^9, usa long long.", "10^5 × 10^9."),
+  T("Entrada rápida", "Completa la línea de entrada rápida.",
+    ["ios_base::sync_with_stdio(___);", "cin.tie(nullptr);"],
+    ["false", "0"], "false",
+    "Desconectar cin de stdio hace la lectura mucho más rápida.",
+    "En concursos siempre se pone la entrada rápida al inicio de main.", "Se apaga la sincronización."),
+  S("Duplicando", "¿Qué complejidad tiene?",
+    ["for (int i = 1; i < n; i *= 2)", "    cnt++;"],
+    [["O(log n)", 1, "i se duplica: 1, 2, 4, 8... llega a n en unas log₂ n vueltas."], ["O(n)", 0, "i no avanza de 1 en 1."], ["O(n log n)", 0, "Es un solo ciclo."]],
+    "Si la variable se multiplica o divide por 2, piensa en log n.", "¿Cuántas veces se puede duplicar?"),
+  S("La serie armónica", "¿Qué complejidad tiene?",
+    ["for (int i = 1; i <= n; i++)", "    for (int j = i; j <= n; j += i)", "        cnt++;"],
+    [["O(n log n)", 1, "Da n/1 + n/2 + n/3 + ... ≈ n·ln n vueltas. Así funciona la criba."], ["O(n²)", 0, "j avanza de i en i, no de 1 en 1."], ["O(n)", 0, "Son más de n vueltas."]],
+    "n/1 + n/2 + ... + n/n ≈ n log n.", "¿Cuántas vueltas da j para cada i?"),
+  M("¿Cabe en int?", "¿Cuáles valores caben en un int? Elige todos.",
+    ["// int llega hasta 2147483647"],
+    [["10^9", 1, "1 000 000 000 cabe."], ["2·10^9", 1, "2 000 000 000 todavía cabe."], ["2147483647", 1, "Es justo el máximo."],
+     ["3·10^9", 0, "Se pasa."], ["10^10", 0, "Se pasa."], ["10^18", 0, "Necesita long long."]],
+    "int: hasta ≈ 2.1·10^9. long long: hasta ≈ 9.2·10^18.", "Compara con 2.1·10^9."),
+  T("El módulo", "Completa la constante del módulo más usado en concursos.",
+    ["const int MOD = ___;"],
+    ["1e9 + 7", "1000000007", "1e9+7"], "1e9 + 7",
+    "10^9 + 7 es primo y cabe en int.",
+    "Cuando dicen \"módulo 10^9 + 7\" es para que la respuesta quepa.", "Mil millones siete."),
+  S("Buscar en 10^9", "¿Cuántas vueltas da una búsqueda binaria sobre el rango 1..10^9?",
+    ["while (lo < hi) {", "    int mid = lo + (hi - lo) / 2;", "    // ...", "}"],
+    [["Unas 30", 1, "Cada vuelta parte el rango a la mitad: 2^30 ≈ 10^9."], ["10^9", 0, "Eso sería búsqueda lineal."], ["Unas 1000", 0, "Mucho menos."]],
+    "La búsqueda binaria es O(log n).", "2^10 ≈ 1000."),
+  S("¿Cabe en memoria?", "Límite de 256 MB. ¿Cabe esto?",
+    ["vector<long long> v(100000000);"],
+    [["No: son unos 800 MB", 1, "10^8 × 8 bytes = 8·10^8 bytes."], ["Sí, ocupa 100 MB", 0, "Cada long long ocupa 8 bytes."], ["Sí, sobra", 0, "Es más del triple del límite."]],
+    "int = 4 bytes, long long = 8 bytes.", "Multiplica por 8."),
+  M("Runtime error", "¿Qué provoca RTE? Elige todos.",
+    ["// el programa compila pero truena"],
+    [["Acceder a v[n] en un vector de tamaño n", 1, "Se sale del vector."], ["Dividir un entero entre cero", 1, "Truena el programa."], ["Recursión sin caso base", 1, "Desborda la pila."],
+     ["Usar long long en vez de int", 0, "Eso es válido."], ["Imprimir con '\\n'", 0, "Es válido y rápido."]],
+    "RTE = el programa truena al correr.", "¿Qué hace tronar al programa?"),
+  T("Hasta 10^18", "Escribe el tipo para números de hasta 10^18.",
+    ["___ x;", "cin >> x;"],
+    ["long long", "long long int", "int64_t", "unsigned long long"], "long long",
+    "long long llega a ≈ 9.2·10^18.",
+    "En concursos se suele escribir long long o un alias ll.", "Dos palabras."),
+  S("endl lento", "Imprimes 10^6 líneas. ¿Por qué usar '\\n' en vez de endl?",
+    ["for (int i = 0; i < n; i++)", "    cout << v[i] << '\\n';"],
+    [["endl vacía el búfer cada vez y es lento", 1, "Un millón de vaciados puede dar TLE."], ["endl no salta de línea", 0, "Sí salta, pero además vacía el búfer."], ["'\\n' no funciona en concursos", 0, "Funciona perfecto."]],
+    "Con mucha salida, usa '\\n'.", "¿Qué hace endl además de saltar?"),
+  S("n ≤ 20", "Si n ≤ 20, ¿qué solución se vale?",
+    ["// n <= 20"],
+    [["Probar todos los subconjuntos (2^n)", 1, "2^20 ≈ 10^6: alcanza."], ["Ninguna, n es muy grande", 0, "20 es chico."], ["Solo O(log n)", 0, "No hace falta algo tan rápido."]],
+    "Los límites dan pistas: n ≤ 20 sugiere 2^n, n ≤ 10^5 sugiere n log n.", "Calcula 2^20."),
+  T("La librería de concurso", "Completa el include que trae toda la librería estándar.",
+    ["#include <___>", "using namespace std;"],
+    ["bits/stdc++.h"], "bits/stdc++.h",
+    "bits/stdc++.h incluye todo de una vez (funciona en g++).",
+    "En concursos se usa para no olvidar ningún include.", "bits/..."),
+]),
+
+U("STL a fondo", "set, map, priority_queue, deque y algoritmos.", [
+  S("Sin repetidos", "¿Qué imprime?",
+    ["set<int> s = {5, 1, 5, 3};", "cout << s.size();"],
+    [["3", 1, "set no guarda repetidos: queda {1, 3, 5}."], ["4", 0, "El 5 repetido no entra."], ["2", 0, "Hay tres valores distintos."]],
+    "set guarda valores únicos y ordenados.", "¿Cuántos distintos hay?"),
+  S("Contar con map", "¿Qué imprime?",
+    ["map<string, int> m;", 'm["a"]++;', 'm["b"] += 2;', 'm["a"]++;', 'cout << m["a"] << m["b"];'],
+    [["22", 1, "a se incrementa dos veces y b recibe 2."], ["12", 0, "a se incrementa dos veces."], ["Error", 0, "Una clave nueva empieza en 0."]],
+    "En un map, m[clave] crea la clave con 0 si no existía.", "Sigue cada línea."),
+  T("Cola de prioridad al revés", "Completa para que top() regrese el menor.",
+    ["priority_queue<int, vector<int>, ___> pq;"],
+    ["greater<int>", "greater<>"], "greater<int>",
+    "Por defecto priority_queue da el mayor; con greater<int> da el menor.",
+    "Para un min-heap: priority_queue<int, vector<int>, greater<int>>", "Lo contrario de less."),
+  S("El de arriba", "¿Qué imprime?",
+    ["priority_queue<int> pq;", "pq.push(3);", "pq.push(9);", "pq.push(4);", "cout << pq.top();"],
+    [["9", 1, "Por defecto, priority_queue tiene el mayor arriba."], ["3", 0, "No es una cola normal."], ["4", 0, "No es el último en entrar."]],
+    "priority_queue siempre tiene el mayor en top().", "El mayor."),
+  M("O(log n) en set", "¿Qué operaciones de set son O(log n)? Elige todas.",
+    ["set<int> s;"],
+    [["s.insert(x)", 1, "Busca el lugar en un árbol balanceado."], ["s.find(x)", 1, "Búsqueda en el árbol."], ["s.erase(x)", 1, "Busca y borra."], ["s.lower_bound(x)", 1, "Búsqueda en el árbol."],
+     ["Recorrer todo el set", 0, "Eso es O(n)."], ["s.size()", 0, "Es O(1)."]],
+    "set es un árbol balanceado: casi todo cuesta O(log n).", "Recorrer es visitar a todos."),
+  S("lower_bound", "¿Qué imprime?",
+    ["vector<int> v = {1, 3, 5, 7};", "cout << lower_bound(v.begin(), v.end(), 4)", "        - v.begin();"],
+    [["2", 1, "lower_bound da el primer elemento >= 4, que es el 5, en la posición 2."], ["1", 0, "v[1] = 3 es menor que 4."], ["3", 0, "v[3] es el 7."]],
+    "lower_bound: primer elemento >= x. upper_bound: primer elemento > x.", "Primer valor que no es menor que 4."),
+  T("Cuántas veces aparece", "Completa para contar cuántas veces aparece x en un vector ordenado.",
+    ["int c = upper_bound(v.begin(), v.end(), x)", "      - ___;"],
+    ["lower_bound(v.begin(), v.end(), x)"], "lower_bound(v.begin(), v.end(), x)",
+    "Entre lower_bound y upper_bound están todas las copias de x.",
+    "upper_bound - lower_bound = cantidad de veces que aparece x.", "El hermano de upper_bound."),
+  S("Doble punta", "¿Qué imprime?",
+    ["deque<int> dq;", "dq.push_back(1);", "dq.push_front(2);", "dq.push_back(3);", "cout << dq.front() << dq.back();"],
+    [["23", 1, "Queda 2, 1, 3."], ["13", 0, "El 2 entró por adelante."], ["21", 0, "El 3 entró por atrás."]],
+    "deque permite meter y sacar por los dos lados.", "Dibuja la fila."),
+  M("El último en entrar", "¿Con cuáles sale primero el último que entró (LIFO)? Elige todos.",
+    ["// LIFO: último en entrar, primero en salir"],
+    [["stack", 1, "Es la pila clásica."], ["deque usando push_back y pop_back", 1, "Por un solo lado funciona como pila."], ["vector usando push_back y pop_back", 1, "También funciona como pila."],
+     ["queue", 0, "queue es FIFO: sale el primero que entró."], ["set", 0, "set ordena por valor."]],
+    "Pila (LIFO) contra cola (FIFO).", "¿Por dónde sale?"),
+  S("Ordenar pares", "¿Qué imprime?",
+    ["vector<pair<int,int>> v =", "    {{2, 5}, {1, 9}, {2, 1}};", "sort(v.begin(), v.end());", "cout << v[1].second;"],
+    [["1", 1, "Ordena por first y, si empatan, por second: (1,9), (2,1), (2,5)."], ["5", 0, "Al empatar first, decide second."], ["9", 0, "(1,9) queda en v[0]."]],
+    "Los pair se ordenan por first y luego por second.", "Ordena primero."),
+  T("Declara el map", "Escribe la declaración de un map de string a int llamado cuenta.",
+    ["___", "cuenta[\"hola\"]++;"],
+    ["map<string, int> cuenta;"], "map<string, int> cuenta;",
+    "map<clave, valor> nombre;",
+    "Un map relaciona claves con valores.", "map<string, int>"),
+  S("Borra todos", "¿Qué imprime?",
+    ["multiset<int> ms = {4, 4, 4, 2};", "ms.erase(4);", "cout << ms.size();"],
+    [["1", 1, "erase(valor) borra todas las copias. Para borrar solo una: ms.erase(ms.find(4))."], ["3", 0, "No borra solo una."], ["2", 0, "Se borraron los tres 4."]],
+    "En multiset, erase(x) borra todas las x.", "Trampa clásica."),
+  S("unique", "¿Qué imprime?",
+    ["vector<int> v = {1, 1, 2, 2, 2, 3};", "auto fin = unique(v.begin(), v.end());", "v.erase(fin, v.end());", "cout << v.size();"],
+    [["3", 1, "Quedan 1, 2, 3."], ["6", 0, "unique junto con erase sí quita los repetidos."], ["1", 0, "Queda uno de cada valor."]],
+    "unique + erase quita repetidos consecutivos (por eso se ordena antes).", "Uno de cada uno."),
+  M("De mayor a menor", "¿Cuáles ordenan v de mayor a menor? Elige todas.",
+    ["vector<int> v = {3, 1, 2};"],
+    [["sort(v.rbegin(), v.rend());", 1, "Ordenar al revés."], ["sort(v.begin(), v.end(), greater<int>());", 1, "Con el comparador."], ["sort(v.begin(), v.end()); reverse(v.begin(), v.end());", 1, "Ordena y luego invierte."],
+     ["sort(v.begin(), v.end());", 0, "Eso es de menor a mayor."], ["reverse(v.begin(), v.end());", 0, "Solo invierte, no ordena."]],
+    "Hay varias formas de ordenar descendente.", "Revisa cada una."),
+  T("Ordena", "Escribe la línea que ordena v de menor a mayor.",
+    ["vector<int> v = {5, 2, 8};", "___"],
+    ["sort(v.begin(), v.end());", "sort(begin(v), end(v));"], "sort(v.begin(), v.end());",
+    "sort recibe el inicio y el final.",
+    "sort es O(n log n).", "begin y end."),
+]),
+
+U("Técnicas II", "Dos punteros, prefijos, binaria, ventanas, bits y greedy.", [
+  S("Dos punteros", "v está ordenado y buscas dos números que sumen 9. ¿Qué par encuentra?",
+    ["vector<int> v = {1, 2, 4, 7, 11};", "int i = 0, j = v.size() - 1;", "while (v[i] + v[j] != 9)", "    if (v[i] + v[j] < 9) i++; else j--;"],
+    [["2 y 7", 1, "1+11 = 12 (baja j), 1+7 = 8 (sube i), 2+7 = 9."], ["4 y 5", 0, "El 5 no está en el vector."], ["1 y 8", 0, "No hay 8."]],
+    "Dos punteros: si la suma es chica, sube el izquierdo; si es grande, baja el derecho.", "Sigue los punteros."),
+  S("Sumas prefijas", "a (desde 1) = 3, 1, 4, 1, 5. ¿Cuánto vale la suma de l = 2 a r = 4?",
+    ["p[i] = p[i - 1] + a[i];", "cout << p[r] - p[l - 1];"],
+    [["6", 1, "1 + 4 + 1 = 6; con prefijos: p[4] - p[1] = 9 - 3."], ["9", 0, "Eso es p[4]."], ["10", 0, "Eso incluye a[5]."]],
+    "Con prefijos, cualquier suma de rango sale en O(1).", "Suma a[2] + a[3] + a[4]."),
+  T("El rango", "Completa la suma del rango [l, r] con prefijos.",
+    ["cout << p[r] - ___;"],
+    ["p[l-1]", "p[l - 1]"], "p[l - 1]",
+    "Se resta todo lo que está antes de l.",
+    "suma(l, r) = p[r] - p[l - 1]", "Lo que está antes de l."),
+  M("Búsqueda binaria", "¿Qué problemas se resuelven con búsqueda binaria? Elige todos.",
+    ["// O(log n)"],
+    [["Buscar un valor en un vector ordenado", 1, "El caso clásico."], ["El menor tiempo que cumple una condición que, una vez cierta, sigue siendo cierta", 1, "Búsqueda binaria sobre la respuesta."], ["La raíz cuadrada entera de un número grande", 1, "Se busca el mayor x con x·x <= n."],
+     ["Buscar en un vector desordenado sin ordenarlo", 0, "Necesita orden."], ["Contar las letras de un string", 0, "Eso es un recorrido."]],
+    "Sirve cuando hay orden o una condición monótona.", "¿Hay orden?"),
+  S("Binaria sobre la respuesta", "¿Qué imprime?",
+    ["long long lo = 0, hi = 100;", "while (lo < hi) {", "    long long mid = (lo + hi) / 2;", "    if (mid * mid >= 50) hi = mid;", "    else lo = mid + 1;", "}", "cout << lo;"],
+    [["8", 1, "El menor x con x·x >= 50 es 8 (7·7 = 49)."], ["7", 0, "49 < 50."], ["50", 0, "Busca x, no x²."]],
+    "Busca el primer valor donde la condición se vuelve verdadera.", "7² = 49, 8² = 64."),
+  S("Ventana deslizante", "¿Cuál es la mayor suma de 3 seguidos?",
+    ["vector<int> a = {2, 1, 5, 1, 3, 2};", "// ventana de k = 3"],
+    [["9", 1, "Ventanas: 8, 7, 9, 6."], ["8", 0, "Hay una ventana mayor: 5 + 1 + 3."], ["14", 0, "Esa es la suma de todo."]],
+    "La ventana avanza sumando el que entra y restando el que sale: O(n).", "Calcula cada ventana."),
+  T("Mueve la ventana", "Completa: entra a[i] y sale el que quedó atrás.",
+    ["for (int i = k; i < n; i++) {", "    suma += a[i] - ___;", "    mejor = max(mejor, suma);", "}"],
+    ["a[i-k]", "a[i - k]"], "a[i - k]",
+    "La ventana mide k: el que sale está k lugares atrás.",
+    "Cada paso de la ventana cuesta O(1).", "k lugares atrás."),
+  S("Subconjuntos", "¿Cuántas vueltas da?",
+    ["for (int m = 0; m < (1 << 3); m++)", "    // ..."],
+    [["8", 1, "1 << 3 = 8: hay 8 subconjuntos de 3 elementos."], ["3", 0, "1 << 3 no es 3."], ["4", 0, "Desplazar 3 veces es multiplicar por 8."]],
+    "1 << n = 2^n.", "1 → 2 → 4 → 8."),
+  M("Bits de 13", "13 en binario es 1101. ¿Qué bits están prendidos? Elige todos.",
+    ["int x = 13; // 1101"],
+    [["bit 0", 1, "El de más a la derecha vale 1."], ["bit 2", 1, "Vale 4."], ["bit 3", 1, "Vale 8."], ["bit 1", 0, "El segundo desde la derecha es 0."], ["bit 4", 0, "13 < 16."]],
+    "13 = 8 + 4 + 1.", "Lee de derecha a izquierda empezando en 0."),
+  T("¿Está prendido?", "Completa el operador para revisar el bit j de mask.",
+    ["if (mask ___ (1 << j))", "    // el elemento j está"],
+    ["&"], "&",
+    "AND bit a bit deja solo el bit j; si no es 0, está prendido.",
+    "mask & (1 << j) revisa un bit.", "AND de bits."),
+  S("Greedy de monedas", "Monedas de 1, 5, 10 y 25. ¿Cuántas usa el greedy para 63?",
+    ["// siempre la moneda más grande que quepa"],
+    [["6", 1, "25 + 25 + 10 + 1 + 1 + 1."], ["5", 0, "No se puede con 5 monedas."], ["63", 0, "Esas serían todas de 1."]],
+    "Greedy toma la mejor opción local en cada paso.", "Toma 25 mientras quepa."),
+  S("Cuando greedy falla", "Monedas de 1, 3 y 4. ¿Cuántas usa el greedy para 6?",
+    ["// siempre la moneda más grande que quepa"],
+    [["3", 1, "Greedy: 4 + 1 + 1. Pero lo óptimo es 3 + 3 = 2 monedas: aquí hace falta DP."], ["2", 0, "Eso es lo óptimo, pero greedy no lo encuentra."], ["6", 0, "Toma el 4 primero."]],
+    "Greedy no siempre es óptimo: hay que demostrarlo o usar DP.", "Toma 4 primero."),
+  M("Dos punteros", "¿Qué hace falta para dos punteros (suma = objetivo)? Elige todos.",
+    ["// i al inicio, j al final"],
+    [["El vector ordenado", 1, "Sin orden no funciona."], ["Un puntero al inicio y otro al final", 1, "i = 0, j = n - 1."], ["Mover el izquierdo si la suma es menor", 1, "Así crece la suma."],
+     ["Mover el derecho si la suma es menor", 0, "Eso la haría todavía más chica."], ["Revisar todos los pares con dos for", 0, "Eso es O(n²): justo lo que se evita."]],
+    "Dos punteros convierte O(n²) en O(n).", "¿Hacia dónde crece la suma?"),
+  S("Prefijos 2D", "En P[i][j] = a[i][j] + P[i-1][j] + P[i][j-1] - ???, ¿qué se resta?",
+    ["P[i][j] = a[i][j] + P[i-1][j]", "        + P[i][j-1] - ???;"],
+    [["P[i-1][j-1], porque se sumó dos veces", 1, "El rectángulo de arriba a la izquierda está en los dos sumandos."], ["a[i-1][j-1]", 0, "Se resta todo el rectángulo, no una celda."], ["Nada", 0, "Quedaría contado doble."]],
+    "Inclusión y exclusión: suma las dos partes y quita la que se repite.", "¿Qué zona se cuenta dos veces?"),
+  T("Mitad sin desbordar", "Completa el cálculo de mid sin desbordar.",
+    ["int mid = lo + ___;"],
+    ["(hi - lo) / 2", "(hi-lo)>>1", "(hi - lo) >> 1"], "(hi - lo) / 2",
+    "lo + (hi - lo) / 2 nunca se pasa de hi, aunque lo + hi no quepa en int.",
+    "(lo + hi) / 2 puede desbordarse con números grandes.", "La mitad de la distancia."),
+]),
+
+U("Grafos y árboles II", "Listas de adyacencia, BFS, DFS, Dijkstra y Union-Find.", [
+  S("No dirigida", "Para que la arista u–v sea no dirigida, ¿qué falta?",
+    ["vector<vector<int>> adj(n);", "adj[u].push_back(v);", "// ???"],
+    [["adj[v].push_back(u);", 1, "Hay que poder ir de v a u también."], ["adj[u].push_back(u);", 0, "Eso es un lazo."], ["Nada", 0, "Así solo se puede ir de u a v."]],
+    "Arista no dirigida: se guarda en las dos listas.", "¿Se puede regresar?"),
+  T("La otra dirección", "Escribe la línea que falta para la arista no dirigida.",
+    ["adj[u].push_back(v);", "___"],
+    ["adj[v].push_back(u);"], "adj[v].push_back(u);",
+    "La arista se agrega en la lista de cada extremo.",
+    "Grafo no dirigido = dos push_back por arista.", "Al revés."),
+  S("Distancias BFS", "Grafo en línea 1–2–3–4. BFS desde 1: ¿cuánto vale dist[4]?",
+    ["// 1 - 2 - 3 - 4", "queue<int> q; q.push(1); dist[1] = 0;"],
+    [["3", 1, "Tres aristas de 1 a 4."], ["4", 0, "dist[1] = 0."], ["1", 0, "No hay arista directa."]],
+    "BFS da la menor cantidad de aristas desde el origen.", "Cuenta aristas."),
+  M("Piezas de BFS", "¿Qué usa BFS? Elige todas.",
+    ["// búsqueda en anchura"],
+    [["queue", 1, "Procesa por capas."], ["Un arreglo de visitados", 1, "Para no repetir nodos."], ["Distancia en aristas desde el origen", 1, "Es lo que calcula."],
+     ["stack", 0, "Eso es más de DFS."], ["priority_queue obligatoria", 0, "Eso es de Dijkstra."]],
+    "BFS = cola + visitados.", "Por capas."),
+  S("Aristas de un árbol", "Un árbol tiene n nodos. ¿Cuántas aristas tiene?",
+    ["// conexo y sin ciclos"],
+    [["n - 1", 1, "Siempre."], ["n", 0, "Con n aristas habría un ciclo."], ["2n", 0, "Demasiadas."]],
+    "Árbol con n nodos = n - 1 aristas.", "Prueba con 2 nodos."),
+  S("Orden DFS", "1: [2, 3], 2: [4], 3: [], 4: []. DFS desde 1, ¿qué orden imprime?",
+    ["void dfs(int u) {", "    cout << u << ' ';", "    vis[u] = true;", "    for (int v : adj[u]) if (!vis[v]) dfs(v);", "}"],
+    [["1 2 4 3", 1, "DFS baja lo más profundo posible: 1, 2, 4 y luego regresa al 3."], ["1 2 3 4", 0, "Ese es el orden de BFS."], ["1 3 2 4", 0, "Visita los vecinos en el orden de la lista."]],
+    "DFS va a fondo antes de regresar.", "Profundo primero."),
+  T("Min-heap de Dijkstra", "Completa el comparador para sacar la distancia menor.",
+    ["priority_queue<pair<long long,int>,", "    vector<pair<long long,int>>, ___> pq;"],
+    ["greater<pair<long long,int>>", "greater<pair<long long, int>>", "greater<>"], "greater<pair<long long,int>>",
+    "Dijkstra necesita siempre la distancia más chica primero.",
+    "greater convierte la priority_queue en min-heap.", "greater<...>"),
+  S("Camino más corto", "Aristas: 1–2 (4), 1–3 (1), 3–2 (2). ¿Distancia mínima de 1 a 2?",
+    ["// Dijkstra desde 1"],
+    [["3", 1, "1 → 3 → 2 = 1 + 2 = 3, mejor que la directa de 4."], ["4", 0, "Hay un camino más corto."], ["2", 0, "Hay que pasar por 3 primero."]],
+    "El camino más corto no siempre es el de menos aristas.", "Compara rutas."),
+  M("Dijkstra", "¿Qué es verdad de Dijkstra? Elige todas.",
+    ["// caminos mínimos con pesos"],
+    [["Usa una cola de prioridad", 1, "Para tomar la distancia menor."], ["Necesita pesos no negativos", 1, "Con negativos falla."], ["Encuentra la distancia mínima desde un origen", 1, "A todos los nodos."],
+     ["Funciona con pesos negativos", 0, "Para eso se usa Bellman-Ford."], ["Es lo mismo que DFS", 0, "DFS no calcula distancias mínimas."]],
+    "Dijkstra: O((n + m) log n), pesos no negativos.", "¿Y los negativos?"),
+  S("Union-Find", "Después de unir 1–2, 3–4 y 2–3, ¿1 y 4 están en el mismo grupo?",
+    ["unir(1, 2);", "unir(3, 4);", "unir(2, 3);", "cout << (find(1) == find(4));"],
+    [["Sí: imprime 1", 1, "1–2–3–4 quedan conectados."], ["No: imprime 0", 0, "2–3 conectó los dos grupos."], ["Error", 0, "Es válido."]],
+    "Union-Find responde rápido si dos elementos están conectados.", "Dibuja las uniones."),
+  T("Compresión de caminos", "Completa find con compresión de caminos.",
+    ["int find(int x) {", "    return p[x] == x ? x : p[x] = ___;", "}"],
+    ["find(p[x])"], "find(p[x])",
+    "Se busca la raíz del padre y se guarda directo en p[x].",
+    "La compresión de caminos hace a find casi O(1).", "Llamada recursiva."),
+  S("Componentes", "n = 6, aristas 1–2, 2–3 y 4–5. ¿Cuántas componentes hay?",
+    ["// nodos 1..6"],
+    [["3", 1, "{1, 2, 3}, {4, 5} y {6}."], ["2", 0, "El 6 está solo: también es componente."], ["6", 0, "Hay nodos conectados."]],
+    "Un nodo aislado es una componente.", "No olvides el 6."),
+  S("Direcciones", "dx = {1, -1, 0, 0}. ¿Qué dy completa las 4 direcciones?",
+    ["int dx[] = {1, -1, 0, 0};", "int dy[] = ???;"],
+    [["{0, 0, 1, -1}", 1, "Abajo, arriba, derecha e izquierda."], ["{1, -1, 0, 0}", 0, "Serían diagonales."], ["{0, 1, 0, 1}", 0, "Repetiría direcciones."]],
+    "Cada par (dx[k], dy[k]) es una dirección.", "Cuando dx se mueve, dy no."),
+  M("¿Es de grafos?", "¿Cuáles problemas son de grafos? Elige todos.",
+    ["// nodos y aristas"],
+    [["El camino más corto entre dos ciudades", 1, "Ciudades = nodos, carreteras = aristas."], ["Contar islas en un mapa de cuadros", 1, "La cuadrícula es un grafo."], ["Saber si dos personas están conectadas por amigos", 1, "Red social = grafo."],
+     ["Ordenar un vector", 0, "Eso es sort."], ["Sumar los dígitos de un número", 0, "Eso es aritmética."]],
+    "Si hay cosas conectadas, piensa en grafos.", "¿Hay conexiones?"),
+]),
+
+U("Programación dinámica II", "Escaleras, monedas, LIS, mochila y cuadrículas.", [
+  S("Escaleras", "Subes de 1 o 2 escalones. dp[0] = 1, dp[1] = 1. ¿Cuánto vale dp[5]?",
+    ["dp[i] = dp[i - 1] + dp[i - 2];"],
+    [["8", 1, "1, 1, 2, 3, 5, 8."], ["5", 0, "Ese es dp[4]."], ["13", 0, "Ese es dp[6]."]],
+    "Las escaleras siguen Fibonacci.", "Calcula hasta 5."),
+  T("La transición", "Completa la transición de las escaleras.",
+    ["dp[i] = dp[i - 1] + ___;"],
+    ["dp[i-2]", "dp[i - 2]"], "dp[i - 2]",
+    "Al escalón i llegas desde i - 1 o desde i - 2.",
+    "La transición dice cómo se forma un estado a partir de otros.", "Un paso de 2."),
+  S("Monedas óptimas", "Monedas 1, 3 y 4. ¿Mínimo de monedas para 6?",
+    ["dp[0] = 0;", "dp[x] = min(dp[x], dp[x - c] + 1);"],
+    [["2", 1, "3 + 3."], ["3", 0, "Eso da el greedy (4 + 1 + 1)."], ["6", 0, "Hay algo mejor."]],
+    "DP prueba todas las monedas en cada cantidad.", "¿Se puede con dos?"),
+  M("Partes de una DP", "¿Qué necesita una DP? Elige todas.",
+    ["// programación dinámica"],
+    [["Definir qué significa dp[i]", 1, "El estado."], ["Un caso base", 1, "Donde empieza."], ["Una transición entre estados", 1, "La fórmula."],
+     ["Ordenar siempre la entrada", 0, "No siempre hace falta."], ["Usar recursión obligatoriamente", 0, "Se puede hacer con ciclos."]],
+    "Estado, caso base y transición.", "Tres piezas."),
+  S("LIS", "¿Qué tan larga es la subsecuencia creciente más larga?",
+    ["vector<int> a = {3, 1, 4, 1, 5, 9, 2, 6};"],
+    [["4", 1, "Por ejemplo 1, 4, 5, 9 o 3, 4, 5, 6."], ["5", 0, "No hay 5 crecientes en orden."], ["3", 0, "Hay una de 4."]],
+    "Una subsecuencia no tiene que ser seguida, pero sí en orden.", "Busca 1, 4, 5, ..."),
+  S("Mochila", "Capacidad 5. Objetos (peso, valor): (2, 3), (3, 4), (4, 5). ¿Mejor valor?",
+    ["// mochila 0/1"],
+    [["7", 1, "Pesos 2 + 3 = 5, valor 3 + 4 = 7."], ["9", 0, "Pesos 3 + 4 = 7 no caben."], ["5", 0, "Hay una combinación mejor."]],
+    "Cada objeto se toma o no se toma.", "Prueba combinaciones."),
+  T("Transición de la mochila", "Completa la transición.",
+    ["for (int w = W; w >= peso; w--)", "    dp[w] = max(dp[w], dp[w - peso] + ___);"],
+    ["valor"], "valor",
+    "Si tomas el objeto, ganas su valor y pierdes su peso.",
+    "dp[w] = mejor valor con capacidad w.", "¿Qué ganas al tomarlo?"),
+  S("Caminos", "Cuadrícula de 3 × 3: solo derecha o abajo. ¿Cuántos caminos hay de esquina a esquina?",
+    ["c[i][j] = c[i - 1][j] + c[i][j - 1];"],
+    [["6", 1, "Son 4 pasos con 2 a la derecha: C(4, 2) = 6."], ["9", 0, "Son caminos, no casillas."], ["4", 0, "Hay más."]],
+    "Llegas a una casilla desde arriba o desde la izquierda.", "Llena la tabla."),
+  M("Casos base", "¿Cuáles casos base son correctos? Elige todos.",
+    ["// cada uno en su problema"],
+    [["dp[0] = 1 para formas de subir 0 escalones", 1, "No moverse es una forma."], ["dp[0] = 0 monedas para juntar 0 pesos", 1, "No hace falta ninguna."], ["c[0][0] = 1 en caminos de la cuadrícula", 1, "Un camino: quedarse."],
+     ["dp[0] = infinito para monedas", 0, "Para 0 pesos se necesitan 0 monedas."], ["dp[0] = -1 para escaleras", 0, "No hay formas negativas."]],
+    "El caso base es la respuesta del problema más pequeño.", "Piensa en el caso más chico."),
+  S("Al revés", "En la mochila 0/1 con un solo arreglo, ¿por qué w va de W hacia abajo?",
+    ["for (int w = W; w >= peso; w--)"],
+    [["Para no usar el mismo objeto dos veces", 1, "Hacia arriba, dp[w - peso] ya incluiría ese objeto."], ["Porque es más rápido", 0, "Cuesta lo mismo."], ["Da igual", 0, "Hacia arriba sería mochila con repetición."]],
+    "El orden del recorrido decide si se repiten objetos.", "¿Qué valor lees?"),
+  T("Memorización", "Completa: si ya se calculó, regrésalo (memo empieza en -1).",
+    ["if (memo[n] != ___) return memo[n];"],
+    ["-1"], "-1",
+    "-1 marca que todavía no se ha calculado.",
+    "Memorización: guardar resultados para no repetirlos.", "¿Con qué se llenó memo?"),
+  S("LCS", "¿Qué tan larga es la subsecuencia común más larga de ABCD y ACBD?",
+    ['string a = "ABCD", b = "ACBD";'],
+    [["3", 1, "ABD o ACD."], ["4", 0, "Las cadenas no son iguales."], ["2", 0, "Hay una de 3."]],
+    "LCS: dp[i][j] con las primeras i y j letras.", "Busca A?D."),
+  S("Costo de la mochila", "¿Cuál es la complejidad de la mochila con n objetos y capacidad W?",
+    ["for (objeto) for (w = W; w >= peso; w--)"],
+    [["O(n·W)", 1, "Para cada objeto se recorren todas las capacidades."], ["O(2^n)", 0, "Esa es la fuerza bruta."], ["O(n log n)", 0, "Depende también de W."]],
+    "La DP de mochila depende de n y de W.", "Dos ciclos."),
+  M("Valores de escaleras", "Con dp[0] = 1 y dp[1] = 1, ¿qué valores aparecen? Elige todos.",
+    ["dp[i] = dp[i - 1] + dp[i - 2];"],
+    [["2", 1, "dp[2]."], ["3", 1, "dp[3]."], ["5", 1, "dp[4]."], ["8", 1, "dp[5]."], ["4", 0, "Se salta del 3 al 5."], ["6", 0, "No aparece."], ["7", 0, "No aparece."]],
+    "1, 1, 2, 3, 5, 8, 13...", "Suma los dos anteriores."),
+]),
+
+], [
+J("El TLE Eterno", [
+  ["Con n = 2·10^5, ¿cuál pasa en 1 segundo?", ["// n = 200 000"],
+    [["O(n log n)", 1, "Unas 3.5·10^6 operaciones."], ["O(n²)", 0, "4·10^10."], ["O(n³)", 0, "Ni pensarlo."]]],
+  ["Sumas 2·10^5 valores de hasta 10^9. ¿Qué tipo usas?", ["??? suma = 0;"],
+    [["long long", 1, "La suma llega a 2·10^14."], ["int", 0, "Se desborda."], ["short", 0, "Mucho más chico que int."]]],
+  ["Con n = 1000, ¿cuántas vueltas da?", ["for (int i = 1; i <= n; i *= 2)"],
+    [["10", 1, "1, 2, 4, ..., 512."], ["1000", 0, "i se duplica."], ["500", 0, "Mucho menos."]]],
+]),
+J("El Hechicero STL", [
+  ["¿Qué imprime?", ["set<int> s = {3, 1, 3, 2};", "cout << *s.begin();"],
+    [["1", 1, "set ordena: el primero es el menor."], ["3", 0, "No conserva el orden de entrada."], ["2", 0, "1 es menor."]]],
+  ["¿Qué imprime?", ["map<int,int> m;", "m[5];", "cout << m.size();"],
+    [["1", 1, "Solo mencionar m[5] crea la clave."], ["0", 0, "El operador [] crea la clave."], ["5", 0, "5 es la clave."]]],
+  ["¿Qué imprime?", ["priority_queue<int, vector<int>,", "               greater<int>> pq;", "pq.push(5); pq.push(2); pq.push(8);", "cout << pq.top();"],
+    [["2", 1, "Con greater, el menor está arriba."], ["8", 0, "Eso sería sin greater."], ["5", 0, "No es el primero en entrar."]]],
+]),
+J("La Sombra Binaria", [
+  ["¿Qué imprime?", ["vector<int> v = {2, 4, 4, 8};", "cout << lower_bound(v.begin(), v.end(), 4)", "        - v.begin();"],
+    [["1", 1, "El primer 4 está en la posición 1."], ["2", 0, "lower_bound da el primero."], ["3", 0, "Ese es el 8."]]],
+  ["¿Cuánto vale 1 << 10?", ["cout << (1 << 10);"],
+    [["1024", 1, "2^10."], ["10", 0, "Es una potencia de 2."], ["100", 0, "2^10 = 1024."]]],
+  ["¿Qué imprime?", ["cout << (7 & 5);"],
+    [["5", 1, "111 & 101 = 101 = 5."], ["7", 0, "Eso sería OR."], ["2", 0, "Eso sería XOR."]]],
+]),
+J("El Laberinto Vivo", [
+  ["¿Qué estructura usa BFS?", ["// por capas"],
+    [["queue", 1, "Cola."], ["stack", 0, "Eso es más de DFS."], ["map", 0, "No hace falta."]]],
+  ["Un árbol de 10 nodos, ¿cuántas aristas tiene?", ["// árbol"],
+    [["9", 1, "n - 1."], ["10", 0, "Habría un ciclo."], ["20", 0, "Demasiadas."]]],
+  ["Aristas 1–2 (2), 2–3 (2), 1–3 (5). ¿Distancia mínima de 1 a 3?", ["// Dijkstra"],
+    [["4", 1, "1 → 2 → 3 = 4, mejor que 5."], ["5", 0, "Hay un camino mejor."], ["2", 0, "Falta un tramo."]]],
+]),
+J("El Dragón Dinámico", [
+  ["Escaleras con dp[0] = dp[1] = 1. ¿dp[6]?", ["dp[i] = dp[i-1] + dp[i-2];"],
+    [["13", 1, "1, 1, 2, 3, 5, 8, 13."], ["8", 0, "Ese es dp[5]."], ["21", 0, "Ese es dp[7]."]]],
+  ["Monedas 1, 5 y 6. ¿Mínimo para 10?", ["// DP de monedas"],
+    [["2", 1, "5 + 5."], ["5", 0, "Eso da greedy: 6 + 1 + 1 + 1 + 1."], ["3", 0, "Se puede con 2."]]],
+  ["Cuadrícula de 2 filas × 3 columnas, solo derecha o abajo. ¿Cuántos caminos?", ["c[i][j] = c[i-1][j] + c[i][j-1];"],
+    [["3", 1, "3 pasos, uno de ellos hacia abajo: 3 formas."], ["6", 0, "Esa es la de 3 × 3."], ["2", 0, "Hay 3."]]],
+]),
+]);
+})();
+
+
 </script>
 <script>
 (function () {
@@ -1172,6 +2482,10 @@ const SFX = {
   paso() { tono(180, 0.05, "square", 0.08, 120); },
   llega() { if (!SON.ctx) return; const t = SON.ctx.currentTime; tono(hz(79), 0.1, "square", 0.12, 0, t); tono(hz(84), 0.2, "square", 0.12, 0, t + 0.09); },
   tiempo() { tono(1500, 0.06, "square", 0.08); },
+  aplasta() { tono(220, 0.12, "square", 0.25, 60); ruido(0.15, 0.4, 1800); },
+  mordida() { ruido(0.12, 0.5, 2500, 0, 0, "bandpass"); tono(160, 0.18, "sawtooth", 0.25, 70); },
+  replica() { if (!SON.ctx) return; const t = SON.ctx.currentTime; [0, 0.08, 0.16].forEach((d, k) => tono(300 + k * 150, 0.09, "square", 0.1, 0, t + d)); },
+  fase() { ruido(0.6, 0.5, 400); if (!SON.ctx) return; const t = SON.ctx.currentTime; [48, 51, 55, 60].forEach((m, k) => tono(hz(m), 0.25, "sawtooth", 0.15, 0, t + k * 0.1)); },
 };
 function sfx(n) { if (SON.fx && audioListo() && SFX[n]) SFX[n](); }
 
@@ -1207,13 +2521,21 @@ function aplicarVolumen() {
 
 
 // ------------------------------------------------------------------ progreso
-let P = { hechos: {}, muertes: 0, intentos: {}, pos: {}, tiempos: {} };
-try { const x = JSON.parse(localStorage.getItem(CLAVE) || "null"); if (x && x.hechos) P = Object.assign(P, x); } catch (e) {}
-if (!P.pos) P.pos = {};
-if (!P.tiempos) P.tiempos = {};
+// cada jugador (apodo) tiene su propio avance en este dispositivo
+const CLAVE2 = "hellium_sobrevive_v2";
+function nuevoP() { return { hechos: {}, muertes: 0, intentos: {}, pos: {}, tiempos: {} }; }
+let DB = { actual: "", perfiles: {} };
+try { const x = JSON.parse(localStorage.getItem(CLAVE2) || "null"); if (x && x.perfiles) DB = x; } catch (e) {}
+try { const v1 = JSON.parse(localStorage.getItem(CLAVE) || "null"); if (v1 && v1.hechos && !Object.keys(DB.perfiles).length) { DB.perfiles["Jugador 1"] = v1; DB.actual = "Jugador 1"; } } catch (e) {}
+let P = nuevoP();
+function cargarPerfil() { P = Object.assign(nuevoP(), DB.perfiles[DB.actual] || {}); }
+if (PROFE && !DB.actual) { DB.actual = "Profe"; DB.perfiles.Profe = nuevoP(); }
+if (DB.actual) cargarPerfil();
 const fmt = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 const totalMundo = (m) => m.todos.reduce((a, n) => a + (P.tiempos[n.id] || 0), 0);
-function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(P)); } catch (e) {} }
+function guardar() { if (!DB.actual) return; DB.perfiles[DB.actual] = P; try { localStorage.setItem(CLAVE2, JSON.stringify(DB)); } catch (e) {} }
+// deja pasar solo <b>, <code>, <br> e <i> en los textos de los niveles
+const html = (t) => String(t == null ? "" : t).replace(/<(?!\/?(b|code|br|i)\b)/g, "&lt;");
 
 // índice de niveles
 const ENEM = { pseint: "#84cc16", cppb: "#f97316", cppc: "#a855f7" };
@@ -1229,7 +2551,8 @@ MUNDOS.forEach((m, mi) => {
   m.todos = [];
   m.unidades.forEach((u, ui) => u.niveles.forEach((n, ni) => {
     n.id = m.id + "-" + (ui + 1) + "-" + (ni + 1);
-    n.mundo = m; n.unidad = u; n.ui = ui; n.num = m.todos.length + 1;
+    n.mundo = m; n.unidad = u; n.ui = ui; n.num = m.todos.length + 1; n.nn = m.todos.filter((x) => !x.esJefe).length + 1;
+    if (!n.esc) n.esc = { tipo: "batalla" };
     m.todos.push(n); LISTA[n.id] = n;
   }));
 });
@@ -1251,15 +2574,30 @@ function ver(id) {
 function pintarInicio() {
   const L = $("listaMundos"); L.innerHTML = "";
   MUNDOS.forEach((m, k) => {
-    const h = m.todos.filter(hecho).length, tot = m.todos.length;
+    const reg = m.todos.filter((n) => !n.esJefe), h = reg.filter(hecho).length, tot = reg.length;
     const b = document.createElement("button");
     b.className = "mundo"; b.style.setProperty("--c", m.color);
     b.innerHTML = `<div class="n">MUNDO ${k + 1}</div><div class="t">${m.nombre}</div><div class="d">${m.desc}</div>
       <div class="barra"><i style="width:${(100 * h / tot).toFixed(1)}%"></i></div><div class="p">${h} de ${tot} niveles · ${m.unidades.length} jefes · tiempo ${fmt(totalMundo(m))}</div>`;
-    b.onclick = () => abrirMapa(m);
+    b.onclick = () => (DB.actual ? abrirMapa(m) : pedirApodo(() => abrirMapa(m)));
     L.appendChild(b);
   });
   $("totMuertes").textContent = "Muertes totales: " + P.muertes;
+  $("jugador").innerHTML = DB.actual ? `Jugando como <b>${esc(DB.actual)}</b><button id="bCambiar">Cambiar de jugador</button>` : `<button class="pri" id="bCambiar">Crear mi usuario</button>`;
+  $("bCambiar").onclick = () => pedirApodo();
+}
+function pedirApodo(despues) {
+  const T = $("tarjeta"), nombres = Object.keys(DB.perfiles);
+  T.innerHTML = `<div class="ti">¿Quién va a jugar?</div><p>Escribe tu nombre o apodo. Tu avance se guarda en este dispositivo con ese nombre, así varios pueden usar la misma computadora.</p>
+    ${nombres.length ? `<div class="perfiles">${nombres.map((nm, k) => `<button class="perfil${nm === DB.actual ? " act" : ""}" data-k="${k}">${esc(nm)}</button>`).join("")}</div><p class="sub2">O crea uno nuevo:</p>` : ""}
+    <div class="nuevoApodo"><input id="inApodo" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Ej. Ana López 1B"><button class="pri" id="bApodo">Entrar</button></div>
+    <p class="errApodo" id="errApodo"></p>${DB.actual ? '<div class="bts"><button id="bCancelaApodo">Cancelar</button></div>' : ""}`;
+  $("capa").classList.add("on");
+  const entrar = (nm) => { DB.actual = nm; if (!DB.perfiles[nm]) DB.perfiles[nm] = nuevoP(); cargarPerfil(); guardar(); cerrarCapa(); pintarInicio(); if (despues) despues(); };
+  T.querySelectorAll(".perfil").forEach((b) => (b.onclick = () => entrar(nombres[+b.dataset.k])));
+  const ok = () => { const v = $("inApodo").value.trim().replace(/\s+/g, " "); if (v.length < 2) { $("errApodo").textContent = "Escribe al menos 2 letras."; return; } entrar(v); };
+  $("bApodo").onclick = ok; $("inApodo").onkeydown = (e) => { if (e.key === "Enter") ok(); };
+  if (DB.actual) $("bCancelaApodo").onclick = cerrarCapa;
 }
 
 let mundoAct = null;
@@ -1275,6 +2613,24 @@ function svgVirus(col, tam, jefe) {
   const boca = jefe ? `<path d="M33 61 Q50 78 67 61 L63 66 L59 61 L55 67 L50 61 L45 67 L41 61 L37 66Z" fill="#fff"/>` : `<path d="M40 64 Q50 57 60 64" stroke="#0b0b10" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   return `<svg viewBox="0 0 100 100" width="${tam}" height="${tam}" aria-hidden="true">${p}${cuernos}<circle cx="50" cy="50" r="31" fill="${col}"/><path d="M32 39 L45 46 M68 39 L55 46" stroke="#0b0b10" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="51" r="6.5" fill="#fff"/><circle cx="60" cy="51" r="6.5" fill="#fff"/><circle cx="40" cy="52" r="3.2" fill="#0b0b10"/><circle cx="60" cy="52" r="3.2" fill="#0b0b10"/>${boca}</svg>`;
 }
+const ESPECIES = ["tecla", "gusano", "bit", "bicho"];
+function svgMon(sp, col, tam) {
+  const ojos = (x, y) => `<circle cx="${x - 7}" cy="${y}" r="5.5" fill="#fff"/><circle cx="${x + 7}" cy="${y}" r="5.5" fill="#fff"/><circle cx="${x - 8}" cy="${y + 1}" r="2.6" fill="#0b0b10"/><circle cx="${x + 6}" cy="${y + 1}" r="2.6" fill="#0b0b10"/><path d="M${x - 15} ${y - 10} L${x - 3} ${y - 4} M${x + 15} ${y - 10} L${x + 3} ${y - 4}" stroke="#0b0b10" stroke-width="3.2" stroke-linecap="round"/>`;
+  let b = "";
+  if (sp === "tecla") {
+    for (let k = 0; k < 4; k++) for (const l of [-1, 1]) b += `<path d="M${50 + l * 24} ${40 + k * 7} L${50 + l * (36 + k * 3)} ${26 + k * 4} L${50 + l * (42 + k * 2)} ${88}" fill="none" stroke="#0b0b10" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    b += `<rect x="24" y="30" width="52" height="44" rx="9" fill="#0b0b10" opacity=".55"/><rect x="28" y="26" width="44" height="34" rx="7" fill="${col}"/><text x="33" y="43" font-size="15" font-weight="900" font-family="monospace" fill="#0b0b10">;</text>` + ojos(56, 43);
+  } else if (sp === "gusano") {
+    [[80, 62, 10], [67, 56, 11], [54, 62, 12], [41, 56, 13]].forEach(([x, y, r], k) => (b += `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" ${k % 2 ? 'opacity=".75"' : ""}/>`));
+    b += `<circle cx="27" cy="54" r="17" fill="${col}"/>` + ojos(27, 49) + `<path d="M17 62 Q27 70 37 62Z" fill="#0b0b10"/>`;
+  } else if (sp === "bit") {
+    b = `<text x="50" y="88" font-size="86" font-weight="900" font-family="monospace" text-anchor="middle" fill="${col}" stroke="#0b0b10" stroke-width="5" paint-order="stroke">1</text>` + ojos(50, 44);
+  } else {
+    for (let k = 0; k < 3; k++) for (const l of [-1, 1]) b += `<path d="M${50 + l * 14} ${52 + k * 8} L${50 + l * 34} ${70 + k * 7}" stroke="#0b0b10" stroke-width="3.4" stroke-linecap="round"/>`;
+    b += `<ellipse cx="56" cy="56" rx="30" ry="22" fill="${col}"/><path d="M56 34 V78" stroke="#0b0b10" stroke-width="2.5" opacity=".6"/><circle cx="26" cy="54" r="14" fill="#0b0b10"/><path d="M20 42 L12 28 M30 42 L34 27" stroke="#0b0b10" stroke-width="3" stroke-linecap="round"/><circle cx="21" cy="52" r="3.6" fill="#fff"/><circle cx="31" cy="52" r="3.6" fill="#fff"/>`;
+  }
+  return `<svg viewBox="0 0 100 100" width="${tam}" height="${tam}" aria-hidden="true">${b}</svg>`;
+}
 let paseo = 0;
 function abrirMapa(m) {
   mundoAct = m;
@@ -1282,7 +2638,7 @@ function abrirMapa(m) {
   document.documentElement.style.setProperty("--c", m.color);
   $("mapaTitulo").textContent = m.nombre;
   const mm = m.todos.reduce((a, n) => a + (P.intentos[n.id] || 0), 0);
-  $("mapaMuertes").innerHTML = "Muertes: <b>" + mm + "</b> · Tiempo: <b>" + fmt(totalMundo(m)) + "</b>";
+  $("mapaMuertes").innerHTML = esc(DB.actual) + " · Muertes: <b>" + mm + "</b> · Tiempo: <b>" + fmt(totalMundo(m)) + "</b>";
   const C = $("mapaUnidades"); C.innerHTML = "";
   const col = ENEM[m.id] || "#84cc16";
   const pts = []; let y = 10, k = 0, html = "";
@@ -1296,10 +2652,10 @@ function abrirMapa(m) {
       pts.push({ x, y: y + tam / 2, n, tam });
       const ab = abierto(n), hh = hecho(n);
       const cls = "nodo" + (n.esJefe ? " jefe" : "") + (hh ? " hecho" : "") + (ab ? "" : " lock");
-      const dentro = n.esJefe ? svgVirus(hh ? "#64748b" : col, 70, true) : (hh ? "&#10003;" : n.num);
-      html += `<button class="${cls}" data-id="${n.id}" style="left:${x}%;top:${y}px;width:${tam}px;height:${tam}px" aria-label="${n.esJefe ? "Jefe final: " + esc(n.t) : "Nivel " + n.num}">${dentro}${hh ? `<i class="perf${P.hechos[n.id] === 0 ? " oro" : ""}">${P.hechos[n.id] === 0 ? "PERFECTO · " : ""}${fmt(P.tiempos[n.id] || 0)}</i>` : ""}</button>`;
+      const dentro = n.esJefe ? svgVirus(hh ? "#64748b" : col, 70, true) : (hh ? "&#10003;" : n.nn);
+      html += `<button class="${cls}" data-id="${n.id}" style="left:${x}%;top:${y}px;width:${tam}px;height:${tam}px" aria-label="${n.esJefe ? "Jefe final: " + esc(n.t) : "Nivel " + n.nn}">${dentro}${hh ? `<i class="perf${P.hechos[n.id] === 0 ? " oro" : ""}">${P.hechos[n.id] === 0 ? "PERFECTO · " : ""}${fmt(P.tiempos[n.id] || 0)}</i>` : ""}</button>`;
       if (n.esJefe) html += `<div class="nomJefe${hh ? " vencido" : ""}" style="left:${x}%;top:${y + tam + 6}px">${hh ? "VENCIDO · " : "JEFE · "}${esc(n.t)}</div>`;
-      else if (!hh) html += `<div class="bicho" style="left:calc(${x}% ${x > 50 ? "- 66px" : "+ 36px"});top:${y - 6}px">${svgVirus(col, 30, false)}</div>`;
+      else if (!hh) html += `<div class="bicho" style="left:calc(${x}% ${x > 50 ? "- 66px" : "+ 36px"});top:${y - 6}px">${svgMon(ESPECIES[k % 4], col, 34)}</div>`;
       y += n.esJefe ? 150 : 98; k++;
     });
     y += 6;
@@ -1343,7 +2699,7 @@ function abrirMapa(m) {
 
 // ------------------------------------------------------------------ resaltado de código
 const KW = {
-  pseint: /^(Algoritmo|FinAlgoritmo|Definir|Como|Leer|Escribir|Si|Entonces|SiNo|FinSi|Segun|Hacer|FinSegun|De|Otro|Modo|Mientras|FinMientras|Para|Hasta|Con|Paso|FinPara|Repetir|Que|Y|O|NO|MOD|Dimension)$/,
+  pseint: /^(Algoritmo|FinAlgoritmo|Definir|Como|Leer|Escribir|Si|Entonces|SiNo|FinSi|Segun|Hacer|FinSegun|De|Otro|Modo|Mientras|FinMientras|Para|Hasta|Con|Paso|FinPara|Repetir|Que|Y|O|NO|MOD|Dimension|Funcion|FinFuncion|SubProceso|FinSubProceso|Por|Referencia|Valor|Sin|Saltar)$/,
   cpp: /^(include|using|namespace|std|int|main|return|if|else|for|while|do|const|void|auto|true|false|break|continue|struct|long|double|char|bool|string|vector|map|set|multiset|queue|stack|deque|priority_queue|pair|greater|less|cin|cout|endl)$/,
 };
 const TY = { pseint: /^(Entero|Real|Caracter|Logico|Verdadero|Falso)$/, cpp: /^(int|long|double|char|bool|string|vector|map|set|multiset|queue|stack|deque|priority_queue|pair|void|auto)$/ };
@@ -1384,7 +2740,7 @@ let JF = null;
 function abrirNivel(n) {
   N = n; muertesNivel = 0;
   document.documentElement.style.setProperty("--c", n.mundo.color);
-  $("hudNivel").textContent = n.esJefe ? "Jefe final" : "Nivel " + n.num;
+  $("hudNivel").textContent = n.esJefe ? "Jefe final" : "Nivel " + n.nn;
   $("hudUnidad").textContent = n.mundo.nombre + " · " + n.unidad.t;
   $("pista").classList.remove("on");
   $("btnSaltar").style.display = "none";
@@ -1398,7 +2754,8 @@ function abrirNivel(n) {
     return;
   }
   JF = null;
-  $("mision").innerHTML = "<b>" + esc(n.t) + ".</b> " + n.m;
+  const extraM = n.multi ? `<span class="multi">Hay ${n.ops.filter((o) => o.ok).length} respuestas correctas: encuéntralas todas. Cada error te cuesta una vida.</span>` : n.teclear ? `<span class="multi">Escribe tu respuesta y presiona Atacar.</span>` : "";
+  $("mision").innerHTML = "<b>" + esc(n.t) + ".</b> " + html(n.m) + extraM;
   $("pista").textContent = "Pista: " + (n.pista || "Lee con calma cada opción y piensa qué haría la computadora, paso a paso.");
   prepararIntento();
 }
@@ -1415,18 +2772,36 @@ function pintarOps(ops) {
   opsOrden.forEach((o) => {
     const b = document.createElement("button");
     b.className = "op"; b.textContent = o.t;
-    b.onclick = () => { sfx("clic"); elegir(o); };
+    b.onclick = () => { sfx("clic"); if (N.multi && !N.esJefe) elegirMulti(o, b); else elegir(o); };
     O.appendChild(b);
   });
 }
 
+let MT = null;
+function modoEntrada(teclear) {
+  $("ops").style.display = teclear ? "none" : "";
+  $("teclado").style.display = teclear ? "flex" : "none";
+  $("aviso").className = "aviso";
+}
+function hudMulti() {
+  if (!MT) return;
+  $("hudMuertes").textContent = "Vidas: " + MT.vidas + " · Faltan " + (MT.total - MT.hallados);
+  $("hudMuertes").classList.toggle("rojo", MT.vidas < Math.min(3, N.ops.filter((o) => !o.ok).length));
+}
 function prepararIntento() {
   jugando = false;
   rlSigue();
   pintarCodigo(N.code);
   $("hudMuertes").textContent = "Muertes: " + (P.intentos[N.id] || 0);
   $("hudMuertes").classList.remove("rojo");
-  pintarOps(N.ops);
+  MT = N.multi ? { total: N.ops.filter((o) => o.ok).length, hallados: 0, vidas: Math.min(3, N.ops.filter((o) => !o.ok).length) } : null;
+  modoEntrada(!!N.teclear);
+  if (N.teclear) {
+    const E = $("entrada"); E.value = ""; E.rows = N.lineas || 1; E.disabled = false; $("btnAtacar").disabled = false;
+    E.placeholder = N.lineas ? "Escribe aquí tu código completo" : "Escribe tu respuesta";
+    if (matchMedia("(pointer: fine)").matches) setTimeout(() => E.focus(), 60);
+  } else pintarOps(N.ops);
+  hudMulti();
   globo("");
   escena = crearEscena(N);
   arrancar();
@@ -1436,7 +2811,8 @@ function mostrarRonda() {
   jugando = false;
   rlSigue();
   const R = N.rondas[JF.r];
-  $("mision").innerHTML = `<b>${esc(N.t)}.</b> Ronda ${JF.r + 1} de ${N.rondas.length}. ${R.m}`;
+  modoEntrada(false); MT = null;
+  $("mision").innerHTML = `<b>${esc(N.t)}.</b> Ronda ${JF.r + 1} de ${N.rondas.length}. ${html(R.m)}`;
   pintarCodigo(R.code);
   pintarOps(R.ops);
   $("hudMuertes").textContent = "Vidas: " + JF.vidas;
@@ -1454,6 +2830,66 @@ function elegir(o) {
   else escena.correr(o, () => terminar(o));
 }
 
+function elegirMulti(o, b) {
+  if (jugando) return;
+  jugando = true;
+  b.disabled = true; b.classList.add(o.ok ? "bien" : "mal");
+  const todas = () => document.querySelectorAll(".op").forEach((x) => (x.disabled = true));
+  if (o.ok) {
+    MT.hallados++;
+    const fin = MT.hallados >= MT.total;
+    hudMulti();
+    escena.multi(true, fin, () => {
+      if (fin) { todas(); terminar({ ok: 1, why: "Encontraste todas: " + N.ops.filter((x) => x.ok).map((x) => "<code>" + esc(x.t) + "</code>").join(", ") + "." }); }
+      else { jugando = false; aviso(true, o.why); }
+    });
+  } else {
+    MT.vidas--;
+    const fin = MT.vidas <= 0;
+    if (!fin) rlCastigo();
+    hudMulti();
+    escena.multi(false, fin, () => {
+      if (fin) { todas(); terminar(o); }
+      else { jugando = false; aviso(false, (o.why || "") + " <b>+10 s.</b>"); }
+    });
+  }
+}
+function aviso(ok, txt) {
+  const a = $("aviso");
+  a.className = "aviso on " + (ok ? "bien" : "mal");
+  a.innerHTML = "<b>" + (ok ? "¡Correcto! " : "¡Te mordieron! ") + "</b>" + html(txt);
+}
+// comparar lo que tecleó el alumno: sin espacios (fuera de comillas); PSeInt sin distinguir mayúsculas
+function normaliza(t, lang) {
+  t = String(t).replace(/[\u201C\u201D\u00AB\u00BB\u2033]/g, '"').replace(/[\u2018\u2019\u2032]/g, "'").replace(/\u2190/g, "<-");
+  let out = "", q = "";
+  for (const ch of t) {
+    if (q) { out += ch; if (ch === q) q = ""; }
+    else if (ch === '"' || ch === "'") { q = ch; out += ch; }
+    else if (!/\s/.test(ch)) out += lang === "pseint" ? ch.toLowerCase() : ch;
+  }
+  return out;
+}
+function revisaTecleo(txt) {
+  const lang = N.mundo.lang, t = normaliza(txt, lang);
+  return N.teclear.some((a) => {
+    if (a.startsWith("re:")) { try { return new RegExp(a.slice(3), lang === "pseint" ? "i" : "").test(t); } catch (e) { return false; } }
+    const b = normaliza(a, lang);
+    return t === b || (!b.endsWith(";") && t.replace(/;+$/, "") === b);
+  });
+}
+function atacar() {
+  if (jugando || !N || !N.teclear) return;
+  const txt = $("entrada").value;
+  if (!txt.trim()) { $("entrada").focus(); return; }
+  sfx("clic");
+  const ok = revisaTecleo(txt), muestra = txt.trim().replace(/\s+/g, " ");
+  const fallos = (P.intentos[N.id] || 0) + (ok ? 0 : 1);
+  const why = ok ? (N.why || "Exacto, así se escribe.")
+    : `Escribiste <code>${esc(muestra)}</code> y no es lo que se pedía. ${N.pista ? esc(N.pista) : ""}` + (fallos >= 2 ? `<br>Respuesta correcta: <code>${esc(N.sol || N.teclear[0])}</code>` : "<br>Si vuelves a fallar te enseño la respuesta.");
+  $("entrada").disabled = true; $("btnAtacar").disabled = true;
+  elegir({ ok: ok ? 1 : 0, t: muestra.length > 40 ? muestra.slice(0, 38) + "…" : muestra, why });
+}
 function continuar() {
   cerrarCapa();
   if (N.mundo.todos.every(hecho)) finMundo(N.mundo); else abrirMapa(N.mundo);
@@ -1512,8 +2948,8 @@ function terminar(o) {
     if (!hecho(N)) P.hechos[N.id] = muertesNivel;
     const crono = guardaTiempo();
     guardar();
-    T.innerHTML = `<div class="ti vivo">¡Sobreviviste!</div><p>${o.why || "Esa era la correcta."}</p>
-      <div class="aprende"><b>Lo que aprendiste:</b> ${N.ap}</div>${crono}
+    T.innerHTML = `<div class="ti vivo">¡Sobreviviste!</div><p>${html(o.why || "Esa era la correcta.")}</p>
+      <div class="aprende"><b>Lo que aprendiste:</b> ${html(N.ap)}</div>${crono}
       <div class="bts"><button id="bRep">Repetir</button><button class="pri" id="bSig">Continuar</button></div>`;
     $("bRep").onclick = () => { cerrarCapa(); abrirNivel(N); };
     $("bSig").onclick = continuar;
@@ -1523,7 +2959,7 @@ function terminar(o) {
     guardar();
     $("hudMuertes").textContent = "Muertes: " + P.intentos[N.id];
     $("hudMuertes").classList.add("rojo");
-    T.innerHTML = `<div class="ti muerto">Has muerto</div><p>${o.why}</p><p class="castigo">+10 s de penalización al reloj</p>
+    T.innerHTML = `<div class="ti muerto">Has muerto</div><p>${html(o.why)}</p><p class="castigo">+10 s de penalización al reloj</p>
       <div class="bts"><button id="bMapa">Mapa</button><button class="pri" id="bOtra">Intentar de nuevo</button></div>`;
     $("bMapa").onclick = () => { cerrarCapa(); abrirMapa(N.mundo); };
     $("bOtra").onclick = () => { cerrarCapa(); prepararIntento(); };
@@ -1536,7 +2972,7 @@ function finMundo(m) {
   const T = $("tarjeta");
   const mm = m.todos.reduce((a, n) => a + (P.intentos[n.id] || 0), 0);
   T.innerHTML = `<div class="final"><div class="marca">${m.nombre}</div><h2>¡Mundo completado!</h2>
-    <p>Terminaste los ${m.todos.length} niveles con ${mm} muertes.</p></div>
+    <p>Terminaste los ${m.todos.filter((n) => !n.esJefe).length} niveles y ${m.unidades.length} jefes con ${mm} muertes.</p></div>
     <div class="bts"><button class="pri" id="bIni">Elegir otro mundo</button></div>`;
   $("bIni").onclick = () => { cerrarCapa(); pintarInicio(); ver("inicio"); };
   $("capa").classList.add("on");
@@ -1577,10 +3013,14 @@ function rnd(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 10139
 // ------------------------------------------------------------------ escena genérica
 function crearEscena(n) {
   const e = n.esc, col = n.mundo.color;
-  const S = { t: 0, plan: null, fin: null, part: [], rayo: null, sacudir: 0, cache: {}, proy: null };
+  const S = { t: 0, plan: null, fin: null, part: [], rayo: null, sacudir: 0, cache: {}, proy: null, mons: [], vidas: null, fase: 0, flashB: -9 };
   const colE = ENEM[n.mundo.id] || "#84cc16";
   const arriba = ["pantalla", "reloj", "contador"].includes(e.tipo);
-  const enemigo = e.tipo === "jefe" ? null : { x: W - 52, y: arriba ? 318 : 66, vivo: true, rie: 0 };
+  let colT = col;
+  const LETRAS = [";", "{", "}", "Esc", "=", "<<", "#", "&&", "++", "[]", "Fin", "<-"];
+  const semilla = n.num * 3 + n.ui;
+  function datosMon(k) { const sp = ESPECIES[(semilla + k) % 4]; return { sp, letra: sp === "bit" ? ((semilla + k) % 2 ? "1" : "0") : LETRAS[(semilla * 7 + k * 5) % LETRAS.length], fase: k * 1.7 + semilla * 0.3 }; }
+  if (e.tipo !== "jefe" && e.tipo !== "batalla") S.mons.push(Object.assign(datosMon(0), { lejos: true, x: W - 62, y: arriba ? 356 : 104, s: 24 }));
   // proyección
   let TW = 64, DX = 22, DY = 20, X0 = 60, Y0 = 330;
   const P_ = (i, j, z) => [X0 + i * TW + j * DX, Y0 - j * DY - (z || 0)];
@@ -1594,7 +3034,42 @@ function crearEscena(n) {
   const R = rnd(n.num * 97 + n.mundo.id.length * 13);
   const edificios = [];
   for (let x = -20; x < W + 40;) { const w = 30 + R() * 50, h = 60 + R() * 170; edificios.push({ x, w, h, v: [] }); for (let k = 0; k < 6; k++) edificios[edificios.length - 1].v.push([R(), R()]); x += w + 4; }
+  const FASES = [null, "volcan", "matrix", "tormenta"];
+  const FASECOL = [col, "#c2410c", "#15803d", "#6d28d9"];
   function fondo() {
+    const f = n.esJefe ? FASES[S.fase % FASES.length] : null;
+    if (f === "volcan") {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1a0505"); g.addColorStop(0.65, "#5a1206"); g.addColorStop(1, "#f97316");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#140303"; ctx.beginPath(); ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 30) ctx.lineTo(x, H - 150 - Math.abs(Math.sin(x * 0.011)) * 130 - Math.abs(Math.sin(x * 0.037)) * 30);
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      const gl = 0.5 + 0.5 * Math.sin(S.t * 2); ctx.fillStyle = `rgba(249,115,22,${0.25 + gl * 0.2})`; ctx.beginPath(); ctx.ellipse(W * 0.62, H - 270, 60, 16, 0, 0, 7); ctx.fill();
+      for (let k = 0; k < 50; k++) { const ex = (k * 97) % W + Math.sin(S.t * 1.5 + k) * 12, ey = H - ((S.t * (30 + (k % 7) * 9) + k * 53) % H); ctx.fillStyle = `rgba(253,186,116,${0.35 + (k % 3) * 0.2})`; ctx.fillRect(ex, ey, 3, 3); }
+      return;
+    }
+    if (f === "matrix") {
+      ctx.fillStyle = "#010a04"; ctx.fillRect(0, 0, W, H);
+      ctx.font = "700 16px ui-monospace,Menlo,monospace"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      for (let c = 0; c < 40; c++) {
+        const x = c * 18 + 4, v = 60 + ((c * 37) % 90), y0 = ((S.t * v + c * 131) % (H + 240)) - 60;
+        for (let r = 0; r < 10; r++) { ctx.fillStyle = r === 0 ? "#d1fae5" : `rgba(34,197,94,${(1 - r / 10) * 0.75})`; ctx.fillText((c * 7 + r * 13 + Math.floor(S.t * 5)) % 2 ? "1" : "0", x, y0 - r * 18); }
+      }
+      return;
+    }
+    if (f === "tormenta") {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1e0b3a"); g.addColorStop(1, "#05010d");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#2e1065";
+      for (let k = 0; k < 9; k++) { const cx = ((k * 110 + S.t * 18) % (W + 200)) - 100; ctx.beginPath(); ctx.ellipse(cx, 40 + (k % 3) * 22, 90, 30, 0, 0, 7); ctx.fill(); }
+      const ciclo = S.t % 2.6;
+      if (ciclo < 0.14) {
+        ctx.fillStyle = "rgba(233,213,255,.22)"; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "#f5f3ff"; ctx.lineWidth = 3; ctx.beginPath(); let x = 120 + ((Math.floor(S.t / 2.6) * 211) % 480), y = 0; ctx.moveTo(x, y);
+        while (y < H - 120) { y += 26; x += ((y * 13) % 30) - 15; ctx.lineTo(x, y); } ctx.stroke();
+      }
+      return;
+    }
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, mezcla(col, "#000000", 0.72)); g.addColorStop(1, mezcla(col, "#000000", 0.9));
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -1612,10 +3087,10 @@ function crearEscena(n) {
     if (b.vis <= 0) return;
     const a = P_(b.i, b.j), bq = P_(b.i + 1, b.j), c = P_(b.i + 1, b.j + 1), d = P_(b.i, b.j + 1);
     const hh = TW * 0.32;
-    let top = mezcla(col, "#c7d2fe", 0.18), lado = mezcla(col, "#000000", 0.55), fr = mezcla(col, "#000000", 0.35);
+    let top = mezcla(colT, "#c7d2fe", 0.18), lado = mezcla(colT, "#000000", 0.55), fr = mezcla(colT, "#000000", 0.35);
     if (b.tipo === "trampa") { top = "#7f1d1d"; fr = "#450a0a"; }
     if (b.tipo === "meta") { top = "#166534"; fr = "#052e16"; }
-    if (b.tipo === "muro") { top = mezcla(col, "#94a3b8", 0.3); }
+    if (b.tipo === "muro") { top = mezcla(colT, "#94a3b8", 0.3); }
     ctx.globalAlpha = b.vis;
     const z = b.tipo === "muro" ? TW * 0.7 : 0;
     const A = [a[0], a[1] - z], B = [bq[0], bq[1] - z], C = [c[0], c[1] - z], D = [d[0], d[1] - z];
@@ -1627,7 +3102,7 @@ function crearEscena(n) {
     ctx.fillStyle = top; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.lineTo(D[0], D[1]); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = hexA("#ffffff", 0.12); ctx.lineWidth = 1; ctx.stroke();
     // circuito decorativo
-    ctx.strokeStyle = hexA(col, 0.55); ctx.lineWidth = 1.2; ctx.beginPath();
+    ctx.strokeStyle = hexA(colT.startsWith("#") ? colT : col, 0.55); ctx.lineWidth = 1.2; ctx.beginPath();
     const m1 = P_(b.i + 0.2, b.j + 0.5, z), m2 = P_(b.i + 0.8, b.j + 0.5, z); ctx.moveTo(m1[0], m1[1]); ctx.lineTo(m2[0], m2[1]); ctx.stroke();
     if (b.tipo === "trampa") {
       ctx.fillStyle = "#fca5a5";
@@ -1693,12 +3168,142 @@ function crearEscena(n) {
     ctx.shadowBlur = 0; ctx.fillStyle = "#0b1020"; ctx.font = "900 15px ui-monospace,Menlo,monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(p.txt || "{ }", x, y + 1);
     ctx.restore();
   }
-  function dibEnemigo() {
-    if (!enemigo || !enemigo.vivo) return;
-    const ri = enemigo.rie && S.t - enemigo.rie < 1.6;
-    const yy = enemigo.y + Math.sin(S.t * 2.5) * 5 - (ri ? Math.abs(Math.sin((S.t - enemigo.rie) * 14)) * 8 : 0);
-    dibVirus(enemigo.x, yy, 22, colE, { rie: ri });
-    if (ri) { ctx.fillStyle = "#fff"; ctx.font = "900 18px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText("¡JA, JA!", enemigo.x - 6, yy - 34); }
+  // ---------- bestiario: teclas con patas de araña, gusanos, unos y ceros, bichos
+  function ojos(x, y, r, mira) {
+    for (const sg of [-1, 1]) {
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(x + sg * r * 1.15, y, r, r * 1.2, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#0b0b10"; ctx.beginPath(); ctx.arc(x + sg * r * 1.15 + mira * r * 0.35, y + r * 0.2, r * 0.5, 0, 7); ctx.fill();
+    }
+    ctx.strokeStyle = "#0b0b10"; ctx.lineWidth = Math.max(2, r * 0.45); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x - r * 2.3, y - r * 1.6); ctx.lineTo(x - r * 0.4, y - r * 0.9); ctx.moveTo(x + r * 2.3, y - r * 1.6); ctx.lineTo(x + r * 0.4, y - r * 0.9); ctx.stroke();
+  }
+  function boca(x, y, w, abre) {
+    ctx.fillStyle = "#0b0b10"; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x, y + w * (0.5 + abre * 1.2), x + w, y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff";
+    for (let k = 0; k < 4; k++) { const xx = x - w * 0.75 + k * (w * 0.5); ctx.beginPath(); ctx.moveTo(xx - w * 0.13, y); ctx.lineTo(xx + w * 0.13, y); ctx.lineTo(xx, y + w * 0.34); ctx.closePath(); ctx.fill(); }
+  }
+  function corona(x, y, w) {
+    ctx.fillStyle = "#fbbf24"; ctx.strokeStyle = "#78350f"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x - w, y - w * 0.7); ctx.lineTo(x - w * 0.5, y - w * 0.3); ctx.lineTo(x, y - w); ctx.lineTo(x + w * 0.5, y - w * 0.3); ctx.lineTo(x + w, y - w * 0.7); ctx.lineTo(x + w, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  // (x, y) = punto en el piso; s = tamaño
+  function dibMonstruo(sp, x, y, s, o) {
+    o = o || {};
+    const t = S.t + (o.fase || 0), mira = o.mira == null ? -1 : o.mira, base = o.col || colE;
+    const cuerpo = o.flash ? "#ffffff" : base, oscuro = mezcla(base, "#000000", 0.45), ab = o.abre || 0;
+    ctx.save(); ctx.translate(x, y); ctx.globalAlpha = o.alfa == null ? 1 : o.alfa;
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(0, 0, s * 1.1, s * 0.22, 0, 0, 7); ctx.fill();
+    const ap = o.aplasta || 0; ctx.scale(1 + ap * 0.5, 1 - ap * 0.8);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    let arriba = -s;
+    if (sp === "tecla") {
+      const by = -s * 0.78 - Math.abs(Math.sin(t * 14)) * s * 0.06;
+      ctx.strokeStyle = "#0b0b10"; ctx.lineWidth = Math.max(2, s * 0.09);
+      for (let k = 0; k < 4; k++) for (const l of [-1, 1]) {
+        const f = Math.sin(t * 14 + k * 1.6 + (l > 0 ? Math.PI : 0));
+        ctx.beginPath(); ctx.moveTo(l * s * 0.7, by + s * (-0.15 + k * 0.17));
+        ctx.lineTo(l * s * (1.22 + k * 0.08), by - s * 0.45 + f * s * 0.12); ctx.lineTo(l * s * (1.42 + k * 0.12) + f * s * 0.1, 0); ctx.stroke();
+      }
+      ctx.fillStyle = oscuro; rr(-s * 0.85, by - s * 0.55, s * 1.7, s * 1.28, s * 0.22); ctx.fill();
+      ctx.fillStyle = cuerpo; rr(-s * 0.68, by - s * 0.64, s * 1.36, s * 0.98, s * 0.18); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.28)"; rr(-s * 0.6, by - s * 0.6, s * 1.2, s * 0.16, s * 0.08); ctx.fill();
+      ctx.fillStyle = "#0b0b10"; ctx.font = `900 ${Math.round(s * ((o.letra || "").length > 2 ? 0.3 : 0.4))}px ui-monospace,Menlo,monospace`; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText(o.letra || ";", -s * 0.56, by - s * 0.48);
+      ojos(s * 0.2, by - s * 0.08, s * 0.12, mira);
+      boca(0, by + s * 0.47, s * 0.34, ab);
+      arriba = by - s * 0.64;
+    } else if (sp === "gusano") {
+      const segs = 6, sep = s * 0.42, x0 = mira * (segs - 1) * sep / 2;
+      let hx = 0, hy = 0;
+      for (let k = segs - 1; k >= 0; k--) {
+        const xx = x0 - mira * k * sep, yy = -s * 0.4 - Math.abs(Math.sin(t * 6 - k * 0.8)) * s * 0.3, r = k === 0 ? s * 0.5 : s * (0.4 - k * 0.025);
+        ctx.fillStyle = k % 2 ? oscuro : cuerpo; ctx.beginPath(); ctx.arc(xx, yy, r, 0, 7); ctx.fill();
+        if (k === 0) { hx = xx; hy = yy; }
+      }
+      ojos(hx + mira * s * 0.1, hy - s * 0.14, s * 0.13, mira);
+      boca(hx + mira * s * 0.12, hy + s * 0.2, s * 0.26, ab);
+      arriba = hy - s * 0.5; ctx.translate(hx, 0);
+    } else if (sp === "bit") {
+      const sal = Math.abs(Math.sin(t * 5)) * s * 0.35, ch = o.letra === "0" ? "0" : "1";
+      ctx.strokeStyle = "#0b0b10"; ctx.lineWidth = s * 0.12;
+      ctx.beginPath(); ctx.moveTo(-s * 0.25, -s * 0.15 - sal); ctx.lineTo(-s * 0.32, 0); ctx.moveTo(s * 0.25, -s * 0.15 - sal); ctx.lineTo(s * 0.32, 0); ctx.stroke();
+      ctx.font = `900 ${Math.round(s * 2.1)}px ui-monospace,Menlo,monospace`; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+      ctx.lineWidth = s * 0.16; ctx.strokeText(ch, 0, -s * 0.1 - sal); ctx.fillStyle = cuerpo; ctx.fillText(ch, 0, -s * 0.1 - sal);
+      ojos(0, -s * 0.95 - sal, s * 0.13, mira);
+      boca(0, -s * 0.55 - sal, s * 0.22, ab);
+      arriba = -s * 1.6 - sal;
+    } else if (sp === "virus") {
+      dibVirus(0, -s * 1.05, s * 0.75, cuerpo, { jefe: o.jefe, rie: o.rie, flash: o.flash });
+      arriba = -9999;
+    } else {
+      const f = t * 16;
+      ctx.strokeStyle = "#0b0b10"; ctx.lineWidth = Math.max(2, s * 0.09);
+      for (let k = 0; k < 3; k++) for (const l of [-1, 1]) { const w = Math.sin(f + k * 2 + (l > 0 ? 1 : 0)) * s * 0.12; ctx.beginPath(); ctx.moveTo(l * s * 0.3 + (k - 1) * s * 0.35, -s * 0.45); ctx.lineTo(l * s * 0.55 + (k - 1) * s * 0.5 + w, 0); ctx.stroke(); }
+      ctx.fillStyle = cuerpo; ctx.beginPath(); ctx.ellipse(-mira * s * 0.15, -s * 0.62, s * 0.85, s * 0.55, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = oscuro; ctx.lineWidth = s * 0.06; ctx.beginPath(); ctx.moveTo(-mira * s * 0.15, -s * 1.15); ctx.lineTo(-mira * s * 0.15, -s * 0.1); ctx.stroke();
+      ctx.fillStyle = oscuro; for (const [a, b2] of [[-0.45, -0.75], [0.2, -0.85], [-0.3, -0.4], [0.35, -0.45]]) { ctx.beginPath(); ctx.arc(a * s, b2 * s, s * 0.1, 0, 7); ctx.fill(); }
+      const hx = mira * s * 0.8;
+      ctx.fillStyle = "#0b0b10"; ctx.beginPath(); ctx.arc(hx, -s * 0.6, s * 0.36, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#0b0b10"; ctx.lineWidth = Math.max(2, s * 0.07); ctx.beginPath(); ctx.moveTo(hx - s * 0.1, -s * 0.9); ctx.lineTo(hx + mira * s * 0.25 - s * 0.15, -s * 1.3 + Math.sin(t * 5) * s * 0.06); ctx.moveTo(hx + s * 0.1, -s * 0.9); ctx.lineTo(hx + mira * s * 0.25 + s * 0.15, -s * 1.3); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(hx - s * 0.13, -s * 0.66, s * 0.1, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(hx + s * 0.13, -s * 0.66, s * 0.1, 0, 7); ctx.fill();
+      ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(hx - s * 0.12 + mira * s * 0.03, -s * 0.65, s * 0.045, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(hx + s * 0.14 + mira * s * 0.03, -s * 0.65, s * 0.045, 0, 7); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillRect(hx - s * 0.14, -s * 0.42, s * 0.08, s * 0.12 + ab * s * 0.1); ctx.fillRect(hx + s * 0.06, -s * 0.42, s * 0.08, s * 0.12 + ab * s * 0.1);
+      arriba = -s * 1.2;
+    }
+    if (o.jefe && arriba > -9000) corona(0, arriba + s * 0.05, s * 0.32);
+    ctx.restore();
+    const lbl = o.nam ? "¡ÑAM!" : o.rie ? "¡JA, JA!" : "";
+    if (lbl) { ctx.fillStyle = "#fff"; ctx.font = `900 ${Math.round(Math.max(16, s * 0.55))}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(lbl, x, y - s * 1.9); }
+  }
+  const vivos = () => S.mons.filter((m) => !m.muere);
+  function cerca() { const v = vivos(); if (!v.length) return null; const hx = posHeroe()[0]; return v.slice().sort((a, b) => Math.abs(a.x - hx) - Math.abs(b.x - hx))[0]; }
+  function posMon(m) {
+    let x = m.x + (m.muere || m.ataque ? 0 : Math.sin(S.t * 1.3 + m.fase) * m.s * 0.35), y = m.y, nam = false, abre = 0.15 + 0.15 * Math.sin(S.t * 3 + m.fase);
+    if (m.ataque) {
+      const k = (S.t - m.ataque.t0) / 0.8;
+      if (k >= 1) m.ataque = null;
+      else { const f = k < 0.4 ? ease(k / 0.4) : k < 0.6 ? 1 : 1 - ease((k - 0.6) / 0.4); x += (m.ataque.x - x) * f; y += (m.ataque.y - y) * f - (k < 0.4 ? Math.sin((k / 0.4) * Math.PI) * 30 : 0); nam = k > 0.35 && k < 0.7; abre = nam ? 1 : 0.6; }
+    }
+    return [x, y, nam, abre];
+  }
+  function dibMons(lejos) {
+    const hx = posHeroe()[0];
+    for (const m of S.mons) {
+      if (!!m.lejos !== lejos) continue;
+      if (m.muere && S.t - m.muere > 0.75) continue;
+      const [x, y, nam, abre] = posMon(m);
+      if (m.lejos) { ctx.fillStyle = mezcla(colT.startsWith("#") ? colT : col, "#000000", 0.35); rr(m.x - 36, m.y, 72, 9, 4); ctx.fill(); }
+      const crece = m.nace ? Math.min(1, (S.t - m.nace) / 0.4) : 1;
+      const ap = m.muere ? Math.min(1, (S.t - m.muere) / 0.18) : 0, alfa = m.muere ? 1 - clamp((S.t - m.muere - 0.3) / 0.4, 0, 1) : 1;
+      dibMonstruo(m.sp, x, y, m.s * crece, { letra: m.letra, fase: m.fase, aplasta: ap, alfa, abre, nam, rie: m.rie && S.t - m.rie < 1.4, mira: x > hx ? -1 : 1 });
+    }
+  }
+  function dibEnemigo() { dibMons(true); }
+  function nuevoMon(i, k) { const [x, y] = P_(i + 0.5, 0.5, 0); S.mons.push(Object.assign(datosMon(k), { i, x, y, s: TW * 0.42 })); }
+  function replicar(g) {
+    sfx("replica");
+    if (g.lejos) { S.mons.push(Object.assign({}, g, { x: g.x - 30 - 22 * S.mons.length, nace: S.t, ataque: null, rie: 0, fase: Math.random() * 6 })); return; }
+    const ocup = vivos().map((m) => m.i); let i = 6.3;
+    for (const c of [6.3, 5.6, 4.9, 4.2, 3.5, 2.8, 2.1]) if (ocup.every((q) => Math.abs(q - c) > 0.45)) { i = c; break; }
+    const [x, y] = P_(i + 0.5, 0.5, 0);
+    S.mons.push(Object.assign({}, g, { i, x, y, nace: S.t, ataque: null, rie: 0, fase: Math.random() * 6 }));
+  }
+  // un monstruo se lanza y muerde al héroe; si hay gusanos, se replican
+  function morder(pl, t, m) {
+    if (!m) return t;
+    evento(pl, t, () => { const [hx, hy] = P_(heroe.i + 0.5, heroe.j + 0.45, 0); m.ataque = { t0: S.t, x: hx + TW * 0.4 * (m.x > hx ? 1 : -1), y: hy }; m.rie = S.t + 0.4; });
+    evento(pl, t + 0.34, () => { heroe.golpe = S.t; if (S.vidas != null) S.vidas = Math.max(0, S.vidas - 1); sfx("mordida"); const [x, y] = posHeroe(TW * 0.3); chispas(x, y, ["#f43f5e", "#fecaca"], 26, 170); S.sacudir = 0.35; });
+    const gus = vivos().find((q) => q.sp === "gusano");
+    if (gus) evento(pl, t + 0.75, () => replicar(gus));
+    const u = pl.k[pl.k.length - 1]; if (u.t < t + 0.85) esperar(pl, t + 0.85 - u.t);
+    return t + 0.85;
+  }
+  // el héroe salta encima del monstruo y lo aplasta
+  function aplastar(pl, m) {
+    caminar(pl, m.i - 0.8, 0, 5);
+    const t2 = caminar(pl, m.i, 0, 3.4, true);
+    evento(pl, t2 - 0.04, () => { m.muere = S.t; sfx("aplasta"); chispas(m.x, m.y - m.s * 0.5, [colE, "#ffffff", "#fde68a"], 34, 220, 360); S.sacudir = 0.2; });
+    return caminar(pl, m.i - 0.45, 0, 3, true);
   }
   // partículas
   function chispas(x, y, colr, n, fuerza, grav) {
@@ -1725,18 +3330,21 @@ function crearEscena(n) {
   function caer(pl) { const u = pl.k[pl.k.length - 1]; pl.k.push({ t: u.t + 0.9, i: u.i, j: u.j, z: -260, cae: 1 }); pl.dur = u.t + 0.9; return pl.dur; }
   function evento(pl, t, f) { pl.ev.push({ t, f, hecho: false }); pl.dur = Math.max(pl.dur, t); }
   function muere(pl, t, como) {
-    if (enemigo) evento(pl, t, () => { enemigo.rie = S.t; sfx("risa"); });
+    const mc = cerca();
+    if (mc && como !== "cae") morder(pl, Math.max(0, t - 0.34), mc);
+    else if (mc) evento(pl, t, () => { mc.rie = S.t; sfx("risa"); });
     evento(pl, t, () => {
-      sfx(como === "rayo" ? "rayo" : como === "cae" ? "caer" : como === "pinchos" ? "pinchos" : "explosion"); sfx("muerte");
+      if (como !== "mordida") sfx(como === "rayo" ? "rayo" : como === "cae" ? "caer" : como === "pinchos" ? "pinchos" : "explosion"); sfx("muerte");
       heroe.vivo = false; const [x, y] = posHeroe(TW * 0.3);
-      if (como === "rayo") rayo(x, y); else if (como === "fuego" || como === "explota") explosion(x, y); else if (como === "pinchos") chispas(x, y, ["#ef4444", "#fca5a5"], 30, 160);
+      if (como === "rayo") rayo(x, y); else if (como === "fuego" || como === "explota") explosion(x, y); else if (como === "pinchos" || como === "mordida") chispas(x, y, ["#ef4444", "#fca5a5"], 30, 160);
     });
     evento(pl, t + 0.9, () => (heroe.a = 0.5));
   }
   function gana(pl, t) {
-    if (enemigo) {
-      evento(pl, t, () => { const [x, y] = posHeroe(TW * 0.45); disparar(x, y, enemigo.x, enemigo.y, 0.38, "#38bdf8"); });
-      evento(pl, t + 0.38, () => { sfx("explosion"); enemigo.vivo = false; chispas(enemigo.x, enemigo.y, [colE, "#ffffff", "#fde68a"], 55, 250, 300); S.sacudir = 0.25; });
+    const lej = vivos().filter((m) => m.lejos);
+    if (lej.length) {
+      evento(pl, t, () => { const [x, y] = posHeroe(TW * 0.45); disparar(x, y, lej[0].x, lej[0].y - lej[0].s, 0.38, "#38bdf8"); });
+      evento(pl, t + 0.38, () => { sfx("aplasta"); sfx("explosion"); for (const m of lej) { m.muere = S.t; chispas(m.x, m.y - m.s, [colE, "#ffffff", "#fde68a"], 45, 250, 300); } S.sacudir = 0.25; });
       t += 0.5;
     }
     evento(pl, t, () => { heroe.feliz = 1; confeti(); sfx("victoria"); }); evento(pl, t + 0.05, () => {}); pl.k.push({ t: t + 0.25, i: pl.k[pl.k.length - 1].i, j: pl.k[pl.k.length - 1].j, z: TW * 0.5 }, { t: t + 0.5, i: pl.k[pl.k.length - 1].i, j: pl.k[pl.k.length - 1].j, z: 0 }); pl.dur = Math.max(pl.dur, t + 1.2); }
@@ -2031,6 +3639,40 @@ function crearEscena(n) {
     },
   };
   let golpeFn = null;
+  function corazon(x, y, s, lleno) {
+    ctx.beginPath(); ctx.moveTo(x, y + s * 0.3);
+    ctx.bezierCurveTo(x, y, x - s * 0.5, y, x - s * 0.5, y + s * 0.3); ctx.bezierCurveTo(x - s * 0.5, y + s * 0.6, x, y + s * 0.8, x, y + s);
+    ctx.bezierCurveTo(x, y + s * 0.8, x + s * 0.5, y + s * 0.6, x + s * 0.5, y + s * 0.3); ctx.bezierCurveTo(x + s * 0.5, y, x, y, x, y + s * 0.3);
+    if (lleno) { ctx.fillStyle = "#f43f5e"; ctx.fill(); } else { ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 2.5; ctx.stroke(); }
+  }
+  let multiFn = null;
+  TIPOS.batalla = () => {
+    encuadre(7, 1, 395);
+    for (let i = 0; i < 7; i++) baldosa(i, 0);
+    heroe.i = 0.6;
+    const cuantos = n.multi ? n.ops.filter((o) => o.ok).length : 1 + (semilla % 2);
+    for (let k = 0; k < cuantos; k++) nuevoMon(cuantos === 1 ? 4.6 : 2.5 + k * (3.8 / (cuantos - 1)), k);
+    if (n.multi) S.vidas = S.vmax = Math.min(3, n.ops.filter((o) => !o.ok).length);
+    extra = () => {
+      if (S.vidas != null) for (let k = 0; k < (S.vmax || 3); k++) corazon(36 + k * 42, 20, 30, k < S.vidas);
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "800 17px system-ui,sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "top";
+      const v = vivos().length; ctx.fillText(v ? (v === 1 ? "Queda 1 enemigo" : "Quedan " + v + " enemigos") : "¡Zona limpia!", W - 20, 18);
+    };
+    armar = (o, pl) => {
+      if (o.ok) { for (const m of vivos()) aplastar(pl, m); gana(pl, pl.dur + 0.1); }
+      else { muere(pl, 0.45, "mordida"); esperar(pl, 1.3); }
+    };
+    multiFn = (ok, fin, cb) => {
+      const pl = planNuevo();
+      if (ok) {
+        if (fin) { for (const m of vivos()) aplastar(pl, m); gana(pl, pl.dur + 0.1); }
+        else { const v = vivos().sort((a, b) => a.i - b.i); aplastar(pl, v[0]); caminar(pl, 0.6, 0, 4); }
+      } else if (fin) { muere(pl, 0.45, "mordida"); esperar(pl, 1.3); }
+      else morder(pl, 0.1, cerca());
+      pl.k.sort((a, b) => a.t - b.t);
+      S.plan = pl; S.pt = 0; S.fin = cb; S.fdur = pl.dur + 0.3;
+    };
+  };
   TIPOS.jefe = () => {
     encuadre(7, 1, 395);
     for (let i = 0; i < 7; i++) baldosa(i, 0);
@@ -2039,12 +3681,8 @@ function crearEscena(n) {
     const B = { hp: mx, vis: mx, flash: 0, muerto: false, rie: 0 };
     const [bx, by] = P_(5.2, 0.5, 0); B.x = bx; B.y = by - 135;
     S.vidas = 3;
-    function corazon(x, y, s, lleno) {
-      ctx.beginPath(); ctx.moveTo(x, y + s * 0.3);
-      ctx.bezierCurveTo(x, y, x - s * 0.5, y, x - s * 0.5, y + s * 0.3); ctx.bezierCurveTo(x - s * 0.5, y + s * 0.6, x, y + s * 0.8, x, y + s);
-      ctx.bezierCurveTo(x, y + s * 0.8, x + s * 0.5, y + s * 0.6, x + s * 0.5, y + s * 0.3); ctx.bezierCurveTo(x + s * 0.5, y, x, y, x, y + s * 0.3);
-      if (lleno) { ctx.fillStyle = "#f43f5e"; ctx.fill(); } else { ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 2.5; ctx.stroke(); }
-    }
+    B.sp = ["virus", "tecla", "gusano", "bit", "bicho"][n.ui % 5]; B.letra = ["Esc", "{}", "#", "&&", "<<"][n.ui % 5];
+    if (B.sp !== "virus") { B.gy = by; B.s = B.sp === "bit" ? 70 : 78; B.y = by - B.s * 0.95; }
     extra = () => {
       for (let k = 0; k < 3; k++) corazon(36 + k * 42, 20, 30, k < S.vidas);
       B.vis += (B.hp - B.vis) * 0.12;
@@ -2053,9 +3691,12 @@ function crearEscena(n) {
       ctx.fillStyle = "#1e293b"; rr(W - 300, 44, 276, 18, 9); ctx.fill();
       ctx.fillStyle = "#f43f5e"; rr(W - 300, 44, Math.max(0, 276 * (B.vis / mx)), 18, 9); ctx.fill();
       if (!B.muerto) {
-        const ri = B.rie && S.t - B.rie < 1.2;
-        dibVirus(B.x + (B.flash > S.t ? (Math.random() - 0.5) * 10 : 0), B.y + Math.sin(S.t * 1.8) * 8, 58, colE, { jefe: true, flash: B.flash > S.t, rie: ri });
+        const ri = B.rie && S.t - B.rie < 1.2, tiembla = B.flash > S.t ? (Math.random() - 0.5) * 10 : 0;
+        const cj = mezcla(colE, "#ef4444", Math.min(0.6, S.fase * 0.22));
+        if (B.sp === "virus") dibVirus(B.x + tiembla, B.y + Math.sin(S.t * 1.8) * 8, 58, cj.startsWith("rgb") ? colE : cj, { jefe: true, flash: B.flash > S.t, rie: ri });
+        else dibMonstruo(B.sp, B.x + tiembla, B.gy, B.s, { jefe: true, flash: B.flash > S.t, rie: ri, letra: B.letra, col: colE, mira: -1, abre: ri ? 0.9 : 0.3 });
       }
+      if (S.t - S.flashB < 1.5) { ctx.fillStyle = "#fde68a"; ctx.font = "900 44px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.globalAlpha = 1 - clamp((S.t - S.flashB - 0.9) / 0.6, 0, 1); ctx.fillText("FASE " + (S.fase + 1), W / 2, 150); ctx.globalAlpha = 1; }
     };
     golpeFn = (ok, cb) => {
       const pl = planNuevo();
@@ -2066,7 +3707,10 @@ function crearEscena(n) {
         if (B.hp - 1 <= 0) {
           evento(pl, t1 + 0.8, () => { B.muerto = true; sfx("jefeMuere"); chispas(B.x, B.y, [colE, "#ffffff", "#fde68a", "#f97316"], 160, 380, 260); S.sacudir = 0.8; });
           gana(pl, t1 + 1.1);
-        } else { esperar(pl, 0.8); caminar(pl, 0.6, 0, 5); }
+        } else {
+          evento(pl, t1 + 0.75, () => { S.fase++; S.flashB = S.t; colT = FASECOL[S.fase % FASECOL.length]; sfx("fase"); S.sacudir = 0.5; });
+          esperar(pl, 0.8); caminar(pl, 0.6, 0, 5);
+        }
       } else {
         evento(pl, 0.15, () => { B.rie = S.t; sfx("risa"); });
         evento(pl, 0.5, () => { const [x, y] = posHeroe(TW * 0.4); disparar(B.x, B.y + 20, x, y, 0.42, "#f43f5e", "x"); });
@@ -2093,6 +3737,7 @@ function crearEscena(n) {
 
   return {
     golpe(ok, cb) { golpeFn(ok, cb); },
+    multi(ok, fin, cb) { multiFn(ok, fin, cb); },
     correr(o, alTerminar) {
       const pl = planNuevo();
       armar(o, pl);
@@ -2126,8 +3771,8 @@ function crearEscena(n) {
       const hj = Math.round(heroe.j);
       for (const b of orden) if (b.j > hj) dibujarBaldosa(b);
       for (const b of orden) if (b.j === hj && heroe.z >= -5) dibujarBaldosa(b);
-      if (heroe.z < -5) { dibujarHeroe(); for (const b of orden) if (b.j === hj) dibujarBaldosa(b); }
-      else dibujarHeroe();
+      if (heroe.z < -5) { dibMons(false); dibujarHeroe(); for (const b of orden) if (b.j === hj) dibujarBaldosa(b); }
+      else { dibMons(false); dibujarHeroe(); }
       for (const b of orden) if (b.j < hj) dibujarBaldosa(b);
       extraFrente();
       dibProy();
@@ -2139,6 +3784,7 @@ function crearEscena(n) {
       }
       for (const p of S.part) { ctx.globalAlpha = Math.max(0, p.v); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r); }
       ctx.globalAlpha = 1;
+      if (S.t - S.flashB < 0.6) { ctx.fillStyle = `rgba(255,255,255,${0.85 * (1 - (S.t - S.flashB) / 0.6)})`; ctx.fillRect(-20, -20, W + 40, H + 40); }
       ctx.restore();
     },
   };
@@ -2148,17 +3794,21 @@ function crearEscena(n) {
 $("mapaVolver").onclick = () => { pintarInicio(); ver("inicio"); };
 $("nivVolver").onclick = () => abrirMapa(N.mundo);
 $("btnPista").onclick = () => $("pista").classList.toggle("on");
+$("btnAtacar").onclick = atacar;
+$("entrada").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !(N && N.lineas)) { e.preventDefault(); atacar(); } });
 document.querySelectorAll(".bMus").forEach((b) => (b.onclick = () => { SON.mus = !SON.mus; guardarSonido(); audioListo(); aplicarVolumen(); }));
 document.querySelectorAll(".bFx").forEach((b) => (b.onclick = () => { SON.fx = !SON.fx; guardarSonido(); audioListo(); aplicarVolumen(); sfx("clic"); }));
 aplicarVolumen();
 $("btnSaltar").onclick = () => { const i = N.mundo.todos.indexOf(N), s = N.mundo.todos[i + 1]; if (s && abierto(s)) abrirNivel(s); };
 $("btnReset").onclick = () => {
   if (!confirmarReset) { confirmarReset = true; $("btnReset").textContent = "Toca otra vez para borrar todo"; setTimeout(() => { confirmarReset = false; $("btnReset").textContent = "Reiniciar mi progreso"; }, 3000); return; }
-  P = { hechos: {}, muertes: 0, intentos: {}, pos: {}, tiempos: {} }; guardar(); confirmarReset = false; $("btnReset").textContent = "Reiniciar mi progreso"; pintarInicio();
+  P = nuevoP(); guardar(); confirmarReset = false; $("btnReset").textContent = "Reiniciar mi progreso"; pintarInicio();
 };
 let confirmarReset = false;
-window.__son = SON; window.__juego = { abrirNivel: (id) => abrirNivel(LISTA[id]), LISTA, elegir: (k) => elegir(opsOrden[k]), ops: () => opsOrden, P: () => P };
+window.__son = SON; window.__juego = { abrirNivel: (id) => abrirNivel(LISTA[id]), LISTA, elegir: (k) => elegir(opsOrden[k]), ops: () => opsOrden, P: () => P,
+  pulsar: (k) => document.querySelectorAll(".op")[k].click(), teclear: (t) => { $("entrada").value = t; atacar(); }, revisa: (id, t) => { const a = N; N = LISTA[id]; const r = revisaTecleo(t); N = a; return r; }, DB: () => DB };
 pintarInicio();
+if (!DB.actual) pedirApodo();
 })();
 
 </script>
